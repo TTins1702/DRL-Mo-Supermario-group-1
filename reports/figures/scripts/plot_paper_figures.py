@@ -157,7 +157,8 @@ def make_fig1_teaser():
     # Arrow showing Stage 1 -> Stage 2 jump
     ax_b.annotate("", xy=(9.42, 0.793), xytext=(8.09, 0.708),
                   arrowprops=dict(arrowstyle="->", color=C_BLUE, lw=1.35, ls="--"))
-    ax_b.text(8.05, 0.768, "+0.10", fontsize=7.0, color=C_BLUE, fontweight="bold")
+    ax_b.text(7.85, 0.768, "+0.10", fontsize=7.0, color=C_BLUE, fontweight="bold", ha="right", va="center",
+              bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="none", alpha=0.88))
 
     for sx, fy, lbl, col, mk, (dx, dy) in pts:
         ms = 115 if mk == "*" else 52
@@ -181,9 +182,9 @@ def make_fig1_teaser():
 # FIGURE 2: ARCHITECTURE & PIPELINE DIAGRAM (Vector)
 # ==============================================================================
 def make_fig2_architecture():
-    fig, ax = plt.subplots(figsize=(6.8, 2.35))
-    ax.set_xlim(0, 130)
-    ax.set_ylim(0, 42)
+    fig, ax = plt.subplots(figsize=(6.8, 2.50))
+    ax.set_xlim(0, 140)
+    ax.set_ylim(0, 48)
     ax.axis("off")
 
     def box(x, y, w, h, title, body, fc="#f8fafc", ec="#334155", lw=0.9, ls="-", title_c="#0f172a"):
@@ -192,66 +193,70 @@ def make_fig2_architecture():
             facecolor=fc, edgecolor=ec, linewidth=lw, linestyle=ls, zorder=3
         )
         ax.add_patch(r)
-        ax.text(x + w / 2, y + h - 1.3, title, ha="center", va="top", fontsize=5.8, fontweight="bold", color=title_c, zorder=4)
-        ax.plot([x + 1.0, x + w - 1.0], [y + h - 4.8, y + h - 4.8], color=ec, lw=0.45, alpha=0.45, zorder=4)
-        ax.text(x + w / 2, y + (h - 4.8) / 2, body, ha="center", va="center", fontsize=5.2, color="#1e293b", linespacing=1.35, zorder=4)
+        ax.text(x + w / 2, y + h - 1.5, title, ha="center", va="top", fontsize=5.6, fontweight="bold", color=title_c, zorder=4)
+        ax.plot([x + 1.2, x + w - 1.2], [y + h - 5.2, y + h - 5.2], color=ec, lw=0.45, alpha=0.45, zorder=4)
+        ax.text(x + w / 2, y + (h - 5.2) / 2, body, ha="center", va="center", fontsize=5.0, color="#1e293b", linespacing=1.38, zorder=4)
 
-    def arrow(x1, y1, x2, y2, lbl=None, dy=1.0, col="#334155"):
+    def arrow(x1, y1, x2, y2, lbl=None, lx=None, ly=None, col="#334155"):
         ax.annotate("", xy=(x2, y2), xytext=(x1, y1),
-                    arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.35", color=col, lw=1.0), zorder=5)
+                    arrowprops=dict(arrowstyle="-|>,head_width=0.20,head_length=0.32", color=col, lw=1.0), zorder=5)
         if lbl:
-            ax.text((x1 + x2) / 2, (y1 + y2) / 2 + dy, lbl, ha="center", va="bottom", fontsize=5.1, color="#0f172a")
+            tx = (x1 + x2) / 2 if lx is None else lx
+            ty = (y1 + y2) / 2 + 1.2 if ly is None else ly
+            ax.text(tx, ty, lbl, ha="center", va="bottom", fontsize=4.8, color="#0f172a",
+                    bbox=dict(boxstyle="round,pad=0.12", fc="white", ec="none", alpha=0.88), zorder=6)
 
-    # Column 1: Environment
-    box(0.5, 16.5, 19.5, 22.5, "1. Môi trường NES",
+    # Column 1: Environment (x: 0.6 .. 21.6, w=21.0)
+    box(0.6, 20.0, 21.0, 24.5, "1. Môi trường NES",
         "mo-supermario-v0\nRGB 240×256×3\nDeathPenaltyFix\nXPosWrapFix\nButtonActions (7)",
         fc="#f1f5f9", ec="#475569")
 
-    # Column 2: Shared Preprocessing + Train-only dashed block
-    box(23.0, 22.0, 22.5, 17.0, "2. Tiền xử lý chung",
+    # Column 2: Shared Preprocessing + Train-only dashed block (x: 24.8 .. 48.3, w=23.5)
+    box(24.8, 26.5, 23.5, 18.0, "2. Tiền xử lý chung",
         "FrameSkip(4, max-2)\nScalarizeReward(w)\nGrayResize(84×84)\nFrameStack(4)",
         fc="#eff6ff", ec=C_BLUE, title_c=C_BLUE)
 
-    box(23.0, 4.2, 22.5, 14.5, "Chỉ lúc học (not eval)",
+    box(24.8, 5.0, 23.5, 16.0, "Chỉ lúc học (train)",
         "NoProgressTruncation\nMarioRewardShaping\nRandomNoopStart(30)\nNormalizeReward(γ)",
         fc="#fffbeb", ec=C_VERM, ls="--", lw=1.0, title_c=C_VERM)
 
-    ax.annotate("", xy=(34.25, 21.7), xytext=(34.25, 19.0),
-                arrowprops=dict(arrowstyle="<->", color=C_VERM, lw=0.95, ls="--"), zorder=5)
+    # Clean vertical dashed arrow with ample gap (y=21.4 -> 26.1)
+    ax.annotate("", xy=(36.55, 26.1), xytext=(36.55, 21.4),
+                arrowprops=dict(arrowstyle="<->,head_width=0.16,head_length=0.26", color=C_VERM, lw=0.9, ls="--"), zorder=5)
 
-    # Column 3: Shared Nature-CNN Backbone
-    box(54.5, 9.0, 35.0, 29.0, "3. Thân Nature-CNN (1,684,128 params)",
+    # Column 3: Shared Nature-CNN Backbone (x: 58.0 .. 96.5, w=38.5)
+    box(58.0, 10.5, 38.5, 33.5, "3. Thân Nature-CNN (1.684M)",
         "Chuẩn hóa: obs / 255.0 ∈ [0, 1]\n"
-        "Conv 4→32 (8×8, s=4) + ReLU → 32×20×20\n"
-        "Conv 32→64 (4×4, s=2) + ReLU → 64×9×9\n"
-        "Conv 64→64 (3×3, s=1) + ReLU → 64×7×7\n"
-        "Flatten(3136) → FC(3136→512) + ReLU\n"
+        "Conv 4→32 (8×8/4) + ReLU → 32×20×20\n"
+        "Conv 32→64 (4×4/2) + ReLU → 64×9×9\n"
+        "Conv 64→64 (3×3/1) + ReLU → 64×7×7\n"
+        "Flatten(3136) → FC(512) + ReLU\n"
         "Khởi tạo trực giao: gain = √2",
         fc="#e0f2fe", ec=C_BLUE, lw=1.1, title_c="#0c4a6e")
 
-    # Column 4: Actor & Critic Heads
-    box(97.5, 24.5, 32.0, 14.5, "4a. Đầu Actor (3,591 params)",
-        "Linear(512 → 7), gain = 0.01\n"
-        "π_θ(a_t | s_t) = Categorical(logits)\n"
+    # Column 4: Actor & Critic Heads (x: 105.5 .. 139.2, w=33.7)
+    box(105.5, 27.5, 33.7, 17.0, "4a. Đầu Actor (3,591)",
+        "Linear(512→7), gain = 0.01\n"
+        "π_θ(a_t | s_t) = Categorical\n"
         "L^CLIP(ε=0.2) − c₂ H(π_θ)",
         fc="#ecfdf5", ec=C_GREEN, lw=1.0, title_c="#065f46")
 
-    box(97.5, 6.5, 32.0, 14.5, "4b. Đầu Critic (513 params)",
-        "Linear(512 → 1), gain = 1.0 → V_θ(s_t)\n"
-        "GAE(γ, λ=0.95): tách term vs. trunc\n"
-        "L^VF = mean((V_θ − R_t)²), c₁ = 0.25",
+    box(105.5, 7.0, 33.7, 17.0, "4b. Đầu Critic (513)",
+        "Linear(512→1), gain = 1.0\n"
+        "GAE(γ, λ=0.95): term vs. trunc\n"
+        "L^VF = mean((V_θ − R_t)²)",
         fc="#fdf2f8", ec=C_PURPLE, lw=1.0, title_c="#831843")
 
-    # Connecting arrows with clean tensor labels
-    arrow(20.2, 30.5, 22.8, 30.5)
-    arrow(45.7, 29.5, 54.3, 29.5, lbl="s_t\n(B,4,84,84)", dy=1.0)
-    arrow(89.7, 28.0, 97.3, 31.5, lbl="h_t\n(B,512)", dy=1.0, col=C_GREEN)
-    arrow(89.7, 18.0, 97.3, 14.0, lbl="h_t\n(B,512)", dy=-4.8, col=C_PURPLE)
+    # Connecting arrows with clean non-overlapping tensor pills
+    arrow(21.9, 34.5, 24.5, 34.5)
+    arrow(48.6, 34.5, 57.7, 34.5, lbl="s_t\n(B,4,84,84)", lx=53.15, ly=35.8)
+    arrow(96.8, 32.5, 105.2, 35.8, lbl="h_t\n(B,512)", lx=101.0, ly=36.0, col=C_GREEN)
+    arrow(96.8, 20.5, 105.2, 16.0, lbl="h_t\n(B,512)", lx=101.0, ly=10.5, col=C_PURPLE)
 
-    ax.text(65, 0.5,
+    ax.text(70, 0.7,
             "Tổng ActorCritic(7, 4): 1,688,232 tham số (FP32 ≈ 6.44 MB)  |  "
-            "Lô thu: B = T×N = 4,096  |  Cập nhật: 4 epoch × 8 mini-batch (32 bước/lô)",
-            ha="center", va="bottom", fontsize=5.8, color="#334155", fontweight="bold")
+            "Lô thu: B = T×N = 4,096  |  4 epoch × 8 mini-batch (32 bước/lô)",
+            ha="center", va="bottom", fontsize=5.2, color="#334155", fontweight="bold")
 
     save_pdf(fig, "fig2_architecture.pdf")
 
@@ -311,7 +316,7 @@ def make_fig6_ablation():
     grid = np.linspace(4096, 3_002_368, 220)
 
     def agg(ds, col):
-        arr = np.stack([np.interp(grid, d["global_step"], d[col]) for d in ds], axis=0)
+        arr = np.stack([ema(np.interp(grid, d["global_step"], d[col]), alpha=0.22) for d in ds], axis=0)
         return arr.mean(axis=0), arr.std(axis=0)
 
     metrics = [
@@ -324,10 +329,12 @@ def make_fig6_ablation():
     for ax, (col, title) in zip(axes, metrics):
         ma, sa = agg(a, col)
         mb, sb = agg(b, col)
-        ax.plot(grid, ma, color=C_BLUE, linestyle="-", linewidth=1.6, label="γ = 0.90 (mặc định, n=2)")
-        ax.fill_between(grid, ma - sa, ma + sa, color=C_BLUE, alpha=0.18)
-        ax.plot(grid, mb, color=C_VERM, linestyle="--", linewidth=1.6, label="γ = 0.99 (n=2)")
-        ax.fill_between(grid, mb - sb, mb + sb, color=C_VERM, alpha=0.18)
+        ax.plot(grid, ma, color=C_BLUE, linestyle="-", linewidth=1.6, marker="o", markevery=36, markersize=3.2,
+                label="γ = 0.90 (mặc định, n=2)")
+        ax.fill_between(grid, ma - sa, ma + sa, color=C_BLUE, alpha=0.16)
+        ax.plot(grid, mb, color=C_VERM, linestyle="-", linewidth=1.6, marker="s", markevery=36, markersize=3.0,
+                label="γ = 0.99 (n=2)")
+        ax.fill_between(grid, mb - sb, mb + sb, color=C_VERM, alpha=0.16)
 
         if col == "flag_rate":
             ax.axhline(0.80, color="#222222", linestyle=":", linewidth=0.95)
