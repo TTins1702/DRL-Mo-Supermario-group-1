@@ -1,0 +1,467 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+
+\usepackage{fontspec}
+\setsansfont{Arial}
+\setmonofont{Consolas}[Scale=MatchLowercase]
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,colortbl}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+% Refined ACL/NeurIPS academic palette (pure white canvas, high-contrast ink)
+\definecolor{navy}{HTML}{0B5394}        % Primary / Stage 2 / 1-1 / gamma=0.90
+\definecolor{vermilion}{HTML}{C84B00}   % Contrast / Stage 1 / gamma=0.99
+\definecolor{plum}{HTML}{8B3A75}        % Entropy / Critic
+\definecolor{tealok}{HTML}{0F766E}      % Positive / 4-1 Transfer / Target 0.80
+\definecolor{crimson}{HTML}{B91C1C}     % Failure / Bug / Penalty
+\definecolor{ink}{HTML}{111827}         % Primary charcoal text
+\definecolor{muted}{HTML}{4B5563}       % Secondary slate
+\definecolor{faint}{HTML}{9CA3AF}       % Inactive breadcrumb / subtle label
+\definecolor{hairline}{HTML}{D1D5DB}    % Crisp structural rules
+\definecolor{rowtint}{HTML}{F1F5F9}     % Subtle highlight row tint
+\definecolor{softblue}{HTML}{EFF6FF}
+\definecolor{softorange}{HTML}{FFF7ED}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{item}{fg=navy}
+\setbeamercolor{subitem}{fg=muted}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}{\textcolor{navy}{\rule[0.32ex]{0.34em}{0.34em}}}
+\setbeamertemplate{enumerate items}[default]
+
+% Active section index for header breadcrumb (0 = hidden, 1..5 = highlighted)
+\newcount\activesec
+\activesec=0
+
+\newcommand{\bcitem}[2]{%
+  \ifnum\activesec=#1%
+    {\bfseries\color{navy}#1. #2}%
+  \else%
+    {\color{faint}#1. #2}%
+  \fi%
+}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{0.12em}%
+  \begin{beamercolorbox}[wd=\paperwidth,leftskip=0.7cm,rightskip=0.7cm]{frametitle}%
+    \ifnum\activesec>0%
+      {\fontsize{7.5}{8.5}\selectfont%
+        \bcitem{1}{Bài toán}\hspace{0.5em}{\color{hairline}$\cdot$}\hspace{0.5em}%
+        \bcitem{2}{Phương pháp}\hspace{0.5em}{\color{hairline}$\cdot$}\hspace{0.5em}%
+        \bcitem{3}{Thực nghiệm}\hspace{0.5em}{\color{hairline}$\cdot$}\hspace{0.5em}%
+        \bcitem{4}{Phân tích}\hspace{0.5em}{\color{hairline}$\cdot$}\hspace{0.5em}%
+        \bcitem{5}{Kết luận}%
+      }\par\vspace{0.12em}%
+    \fi%
+    {\fontsize{14.5}{16.5}\selectfont\bfseries\color{ink}\insertframetitle}\par%
+    \vspace{0.16em}%
+    {\color{hairline}\hrule height 0.6pt}%
+  \end{beamercolorbox}%
+  \vspace{-0.15em}%
+}
+
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.75\paperwidth,ht=2.1ex,dp=0.9ex,leftskip=0.7cm]{normal text}%
+      \scriptsize\color{faint} Nhóm 1 · Đồ án Học tăng cường — Ngành Trí tuệ nhân tạo (UET-VNU)
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.1ex,dp=0.9ex,right,rightskip=0.7cm]{normal text}%
+      \scriptsize\color{muted} \insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip2pt%
+}
+
+% Minimalist left-accent rule block (zero rounded box borders)
+\newcommand{\accentblock}[3]{%
+  \noindent\begin{tikzpicture}
+    \node[anchor=north west,inner sep=0pt,outer sep=0pt] (txt) {%
+      \begin{minipage}[t]{#2}\raggedright#3\end{minipage}%
+    };
+    \draw[color=#1,line width=2.0pt] ([xshift=-7pt,yshift=1pt]txt.north west) -- ([xshift=-7pt,yshift=-1pt]txt.south west);
+  \end{tikzpicture}%
+}
+
+\begin{document}
+
+% ============================================================================
+% Slide 1: Title Slide
+% ============================================================================
+\activesec=0
+\begin{frame}[plain]
+  \vspace{0.42cm}
+  \hspace{0.2cm}\begin{minipage}{0.95\textwidth}\raggedright
+    {\footnotesize\bfseries\color{navy} ĐỒ ÁN HỌC TĂNG CƯỜNG (HK1, 2026--2027) $\cdot$ NGÀNH TRÍ TUỆ NHÂN TẠO}\\[0.38cm]
+    {\fontsize{17.2}{22.5}\selectfont\bfseries\color{ink} Tối ưu hóa Chính sách Cắt ngưỡng kết hợp\\[0.12em] Học chuyển giao \& Điều tiết Entropy Hai pha\\[0.12em] Chinh phục Super Mario Bros từ Điểm ảnh}\\[0.32cm]
+    {\normalsize\color{muted} Tự cài đặt \textbf{\color{navy}Actor--Critic PPO} từ đầu trên \texttt{mo-supermario-v0} (\textbf{\color{tealok}1-1}, \textbf{\color{tealok}4-1}, \textbf{\color{vermilion}7-1})}\\[0.65cm]
+    {\color{navy}\hrule height 1.2pt}\vspace{0.38cm}
+    {\small\bfseries\color{ink} Nhóm 1} {\small\color{muted} — Trường Đại học Công nghệ, ĐHQGHN (UET-VNU)}\\[0.28cm]
+    {\footnotesize\color{ink}%
+      \mbox{\textbf{Trần Trung Tín} (\texttt{24022465})} \enspace$\cdot$\enspace
+      \mbox{\textbf{Đào Văn Việt} (\texttt{24022489})}\\[0.14em]
+      \mbox{\textbf{Lưu Uyên Sơn} (\texttt{24022441})} \enspace$\cdot$\enspace
+      \mbox{\textbf{Trần Đức Quang} (\texttt{24022435})}%
+    }
+  \end{minipage}
+\end{frame}
+
+% ============================================================================
+% Slide 2: Overview Outline (Single TOC Slide)
+% ============================================================================
+\activesec=0
+\begin{frame}{Mục lục Tổng quan — Mạch Lập luận (10 phút)}
+  \vspace{0.2cm}
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.62}
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{4.35cm}>{\raggedright\arraybackslash}p{7.75cm}@{}}
+    \toprule
+    \textbf{\color{navy}Mục} & \textbf{Nội dung chính} & \textbf{Vai trò trong mạch lập luận} \\
+    \midrule
+    \textbf{\color{navy}01} & \textbf{Bài toán \& Tiền xử lý} & \textcolor{muted}{Mô hình hóa MDP từ điểm ảnh \& cô lập mẹo \texttt{eval\_mode=False}} \\
+    \textbf{\color{navy}02} & \textbf{Phương pháp \& Chẩn đoán} & \textcolor{muted}{Nature-CNN, GAE/PPO-Clip \& giải mã phình ngược entropy} \\
+    \textbf{\color{navy}03} & \textbf{Thực nghiệm (\texttt{RQ1--RQ3})} & \textcolor{muted}{Hiệu năng chuẩn, học chuyển giao, nén entropy 2 pha \& Ablation $\gamma$} \\
+    \textbf{\color{navy}04} & \textbf{Phân tích Thất bại (\texttt{RQ4})} & \textcolor{muted}{Giải phẫu điểm chết theo $x_{\text{pos}}$ \& kiểm chứng 5 seed độc lập} \\
+    \textbf{\color{navy}05} & \textbf{Giới hạn, Kết luận \& Demo} & \textcolor{muted}{Điều kiện biên, phân công nhóm \& chiếu video \texttt{--seed 2026}} \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% ============================================================================
+% Slide 3 (1.1): Problem Formulation & Evaluation Protocol
+% ============================================================================
+\activesec=1
+\begin{frame}{Bài toán \texttt{mo-supermario-v0} \& Giao thức Chấm chuẩn}
+  \vspace{0.12cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \hspace{0.15cm}\accentblock{navy}{0.93\textwidth}{%
+        {\small\bfseries\color{navy}Đầu vào, Hành động \& Phần thưởng 5 chiều}\\[0.35em]
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{0.45em}
+          \item \textbf{Quan sát POMDP:} Ảnh thô RGB $240\times 256\times 3$ $\rightarrow$ xếp chồng $4$ khung xám $84\times 84$ khôi phục vận tốc.
+          \item \textbf{Hành động \texttt{simple}:} $|\mathcal{A}| = 7$ tổ hợp nút bấm rời rạc.
+          \item \textbf{Véc-tơ thưởng $\mathbf{r}_t \in \mathbb{R}^5$:} $(r_x, r_{\text{time}}, r_{\text{death}}, r_{\text{coin}}, r_{\text{enemy}})^\top$ với $\mathbf{w} = [1.0, 1.0, 2.0, 0.05, 0.05]^\top$.
+        \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \scriptsize
+      \renewcommand{\arraystretch}{1.32}
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{@{}lcc@{}}
+        \toprule
+        \textbf{Hạng mục} & \textbf{Ngân sách} & \textbf{Chuẩn đạt} \\
+        \midrule
+        \textbf{A.} \texttt{pytest} (30đ) & Tuần 1 & 100\% public \\
+        \textbf{B.} Màn \texttt{1-1} (25đ) & 2--5M & \texttt{flag} $\ge 0.80$ \\
+        \textbf{C.} Màn \texttt{4-1} (15đ) & $\le 10\text{M}$ & \texttt{flag} $\ge 0.80$ \\
+        \textbf{+.} Ngoài DS \texttt{7-1} (+10đ) & $\le 10\text{M}$ & \texttt{flag} $\ge 0.80$ \\
+        \bottomrule
+      \end{tabular}\\[0.25cm]
+      \hspace{0.15cm}\accentblock{vermilion}{0.92\textwidth}{%
+        {\footnotesize\bfseries\color{vermilion}Ràng buộc Giao thức \texttt{--seed 2026}}\\[0.2em]
+        {\scriptsize
+          $\bullet$ $20$ lượt ngẫu nhiên $n_i \in \{0,\dots,30\}$ bước \texttt{NOOP}.\\
+          $\bullet$ \textbf{Lấy mẫu ngẫu nhiên} (không \texttt{argmax}), tắt mẹo học.
+        }
+      }
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 4 (1.2): 3 Challenges & Wrapper Isolation Architecture
+% ============================================================================
+\activesec=1
+\begin{frame}{3 Thách thức Tự thân \& Kiến trúc Chuỗi Wrapper}
+  \centering
+  \includegraphics[width=0.94\textwidth,height=0.44\textheight,keepaspectratio]{figures/s04_wrapper_arch.pdf}\\[0.08cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.22em}
+    \item \textbf{Nhấp nháy NES \& Thưa tín hiệu:} \texttt{FrameSkip(4)} lấy \texttt{max} 2 khung cuối; \texttt{NoProgressTruncation} cắt kẹt sớm, \texttt{MarioRewardShaping} thưởng cờ trước \texttt{ScalarizeReward}.
+    \item \textbf{Tuân thủ Quy định 3.5:} Toàn bộ mẹo học \& \texttt{NormalizeReward} (đặt sau \texttt{RecordEpisodeStatistics}) cô lập trong \texttt{if not eval\_mode:}.
+    \item \textbf{Xử lý lỗi đa nền tảng:} Tự chọn \texttt{"spawn"} trên Windows; cố định \texttt{NumPy 1.26.4}; tách \texttt{init\_ckpt} khỏi \texttt{resume}.
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 5 (2.1): Nature-CNN Architecture, Orthogonal Init & pytest
+% ============================================================================
+\activesec=2
+\begin{frame}{Mạng \texttt{ActorCritic} (Nature-CNN) \& Kiểm thử \texttt{pytest}}
+  \vspace{0.10cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \hspace{0.12cm}\accentblock{navy}{0.92\textwidth}{%
+        {\small\bfseries\color{navy}Thiết kế Mạng \& Độ phức tạp}\\[0.35em]
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{0.42em}
+          \item \textbf{Đầu vào thuần điểm ảnh:} $\mathbf{s}_t/255 \in [0,1]^{4\times 84\times 84}$ (không đọc RAM/\texttt{info}).
+          \item \textbf{Tham số gọn ($1.688\text{M}$):} CNN+FC $1.684\text{M}$ + Actor $3{,}591$ + Critic $513$ ($\approx 6.44\text{ MB}$ FP32).
+          \item \textbf{Khởi tạo trực giao:} Thân $\sqrt{2}$, Critic $1.0$, Actor $\mathbf{0.01} \Rightarrow$ chính sách đầu đều ($H_0 \approx \mathrm{ln}\,7 \approx 1.946$).
+        \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \scriptsize
+      \renewcommand{\arraystretch}{1.24}
+      \setlength{\tabcolsep}{2.5pt}
+      \begin{tabular}{@{}llcc@{}}
+        \toprule
+        \textbf{Tệp test} & \textbf{Phạm vi} & \textbf{Đạt} & \textbf{Mục A} \\
+        \midrule
+        \texttt{test\_wrappers} & \texttt{Skip}, \texttt{Gray}, \texttt{Scal.} & 43/43 & 6/6đ \\
+        \texttt{test\_model}    & Shape, init, grad & 6/6 & 6/6đ \\
+        \texttt{test\_gae}      & \texttt{term.} vs \texttt{trunc.} & 9/9 & 9/9đ \\
+        \texttt{test\_ppo}      & $\mathcal{L}^{\text{CLIP}}$, $\mathcal{L}^{\text{VF}}$, KL & 10/10 & 9/9đ \\
+        \texttt{test\_pipeline} & Train + \texttt{init}/\texttt{resume} & 6/6 & Tích hợp \\
+        Mở rộng (2)          & YAML, W\&B, plot & 15/15 & Mở rộng \\
+        \midrule
+        \rowcolor{rowtint}
+        \textbf{\color{tealok}Tổng (\texttt{pytest})} & \textbf{100\% ($23.9\text{ s}$)} & \textbf{\color{tealok}89/89} & \textbf{\color{tealok}30/30đ} \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================================
+% Slide 6 (2.2): GAE (terminated vs truncated) & PPO-Clip Mathematics
+% ============================================================================
+\activesec=2
+\begin{frame}{Toán học GAE (Tách \texttt{terminated}/\texttt{truncated}) \& PPO-Clip}
+  \vspace{0.05cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[draw=hairline,line width=0.5pt,fill=rowtint,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth,align=left] (b1) {%
+          \raggedright
+          {\small\bfseries\color{navy}1. Ước lượng Lợi thế GAE (\texttt{ppo.py})}\\[0.35em]
+          {\scriptsize
+            $\delta_t = r_t + \gamma (1 - d_t)\, V_t^{\mathrm{next}} - V_{\theta}(\mathbf{s}_t)$\\[0.3em]
+            $\color{navy}A_t = \delta_t + \gamma \lambda (1 - d_t)(1 - c_t)\, A_{t+1},\; R_t = A_t + V_{\theta}(\mathbf{s}_t)$%
+          }\\[0.35em]
+          {\color{hairline}\hrule height 0.4pt}\vspace{0.25em}
+          {\scriptsize
+            $\bullet$ $d_t=1$ (\texttt{terminated}): tương lai $= 0$.\\
+            $\bullet$ $c_t=1$ (\texttt{truncated}): bootstrap $V_{\mathrm{final},t}$ qua $\delta_t$, ngắt truy hồi $A_{t+1}$ bằng $(1-c_t)=0$.%
+          }%
+        };
+        \draw[color=navy,line width=2.0pt] ([yshift=-3pt]b1.north west) -- ([yshift=3pt]b1.south west);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{tikzpicture}
+        \node[draw=hairline,line width=0.5pt,fill=softorange,rounded corners=4pt,inner sep=6pt,text width=0.93\textwidth,align=left] (b2) {%
+          \raggedright
+          {\small\bfseries\color{vermilion}2. Mục tiêu Cắt ngưỡng PPO-Clip}\\[0.35em]
+          {\scriptsize
+            $\rho_t(\theta) = \mathrm{exp}(\mathrm{log}\,\pi_{\theta}(a_t|\mathbf{s}_t) - \mathrm{log}\,\pi_{\mathrm{old}}(a_t|\mathbf{s}_t))$\\[0.3em]
+            $\color{vermilion}\mathcal{L} = -\mathrm{min}(\rho_t \hat{A}_t,\, \operatorname{clip}(\rho_t, 1\pm\epsilon)\hat{A}_t) + c_1(V_{\theta}-R_t)^2 - c_2 H(\pi_{\theta})$%
+          }\\[0.35em]
+          {\color{hairline}\hrule height 0.4pt}\vspace{0.25em}
+          {\scriptsize
+            $\bullet$ Chuẩn hóa $\hat{A}_t$ theo \texttt{std(unbiased=False)} trên mini-batch.\\
+            $\bullet$ Cắt gradient tại $0.5$; dừng sớm epoch nếu $\mathrm{approx\_kl} > \text{target\_kl}$.%
+          }%
+        };
+        \draw[color=vermilion,line width=2.0pt] ([yshift=-3pt]b2.north west) -- ([yshift=3pt]b2.south west);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{0.25cm}
+  {\footnotesize\textbf{\color{navy}Cơ chế trọng yếu:} Hệ số $-c_2 H(\pi_{\theta})$ khuyến khích khám phá đầu kỳ, nhưng cần điều tiết đúng lúc khi $\text{lr} \to 0$.}
+\end{frame}
+
+% ============================================================================
+% Slide 7 (2.3): Core Discovery — Late-Stage Entropy Swell & 2-Stage Strategy
+% ============================================================================
+\activesec=2
+\begin{frame}{Chẩn đoán Phình ngược Entropy \& Chiến lược Hai pha}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.50\textheight,keepaspectratio]{figures/s07_entropy_diagnosis.pdf}\\[0.10cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.26em}
+    \item \textbf{Nguyên nhân gốc ($5.54\text{M} \to 8\text{M}$):} Khi $\text{lr} < 5\times 10^{-5}$, cập nhật lợi thế yếu dần $\Rightarrow$ $-0.01 H(\pi_{\theta})$ kéo entropy phình ngược $0.570 \to 0.753$.
+    \item \textbf{Hệ quả chấm chuẩn:} Chính sách \texttt{argmax} đạt \textbf{0.85} nhưng lấy mẫu ngẫu nhiên \texttt{--seed 2026} tụt xuống \textbf{0.70}.
+    \item \textbf{Giải pháp hai pha:} Pha 2 hạ $c_2: 0.01 \to 0.002$, $\text{lr}=6\times 10^{-5}$, $\text{target\_kl}=0.015$ $\Rightarrow$ nén $H \to 0.517$, nâng \texttt{7-1} lên \textbf{0.80}.
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 8 (3.1): RQ1 Verification — Configs, SPS & Official Eval Results
+% ============================================================================
+\activesec=3
+\begin{frame}{Kiểm chứng RQ1: Thiết lập, Tốc độ SPS \& Kết quả Chuẩn}
+  \vspace{0.06cm}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.28}
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Nhánh nộp (\texttt{--seed 2026})} & \textbf{Khởi tạo} & $\gamma$ & \textbf{Bước} & \textbf{SPS ($\uparrow$)} & \textbf{Đạt 0.8 ($\downarrow$)} & \textbf{Flag ($\uparrow$)} \\
+    \midrule
+    \texttt{1-1\_seed1} (Bắt buộc) & Từ đầu & 0.90 & 4.00M & 128.0 & \underline{0.75M} & \textbf{\color{tealok}1.00 (20/20)} \\
+    \texttt{4-1\_seed1} (Thưởng DS) & Transfer \texttt{1-1} & 0.95 & 6.00M & \textbf{305.2} & \textbf{0.52M} & \textbf{\color{tealok}1.00 (20/20)} \\
+    \texttt{7-1\_seed1} (Pha 1) & Transfer \texttt{1-1} & 0.95 & 8.00M & \underline{217.7} & 4.74M & \color{vermilion}0.70 (14/20) \\
+    \rowcolor{rowtint}
+    \textbf{\color{navy}\texttt{7-1\_stage2} (Nộp)} & Pha 1 (8M) & 0.95 & \textbf{9.51M} & 183.1 & Duy trì $>0.8$ & \textbf{\color{navy}0.80 (16/20)} \\
+    \bottomrule
+  \end{tabular}\\[0.28cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.32em}
+    \item \textbf{Nút cổ chai giả lập CPU:} GPU T4 chỉ tăng tốc $\mathbf{1.51\times}$ so với CPU thuần ($124.5$ vs. $82.5$ SPS); mở rộng song song $N=16$ đẩy tốc độ lên \textbf{305.2 SPS}.
+    \item \textbf{Hiệu ứng cộng hưởng Transfer:} \texttt{4-1} dài hơn \texttt{1-1} ($x_{\text{cờ}}=3{,}593$) nhưng đạt mốc $0.80$ sớm hơn \textbf{31\%} ($0.52\text{M}$ vs. $0.75\text{M}$).
+    \item \textbf{Tổng kết ngân sách:} Cả 3 màn nộp đều $\le 10\text{M}$ bước (SHA256 xác minh cùng checkpoint gốc \texttt{1-1}) và đạt điểm tối đa \textbf{80/70đ} phần thực thi.
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 9 (3.2): RQ2 Verification — Learning Curves 1-1 vs Transfer 4-1
+% ============================================================================
+\activesec=3
+\begin{frame}{Kiểm chứng RQ2: Động học \texttt{1-1} (Từ đầu) vs. \texttt{4-1} (Transfer)}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.56\textheight,keepaspectratio]{figures/s09_curves_11_41.pdf}\\[0.10cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.26em}
+    \item \textbf{Trên \texttt{1-1} (từ đầu):} Entropy giảm mượt $1.94 \to 0.58$ (không sụp đổ); $\mathrm{approx\_kl} \approx 0.0063$ và $\mathrm{clipfrac} \approx 6.8\%$ giữ vùng tin cậy ổn định.
+    \item \textbf{Trên \texttt{4-1} (Transfer):} Kế thừa bộ lọc CNN đưa $H_0 = 0.66$, khóa quỹ đạo $20/20$ lượt chuẩn ở đúng $305$ bước/lượt ($H \to 0.41$).
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 10 (3.3): RQ2 Verification — 6 Learning Curves on 7-1 Two-Stage
+% ============================================================================
+\activesec=3
+\begin{frame}{Kiểm chứng RQ2: Chuyển pha Nén Entropy trên \texttt{7-1} (2 Pha)}
+  \centering
+  \includegraphics[width=0.96\textwidth,height=0.56\textheight,keepaspectratio]{figures/s10_curves_71_2stage.pdf}\\[0.10cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.26em}
+    \item \textbf{Bước chuyển tại mốc $8.0\text{M}$:} Hạ $c_2: 0.01 \to 0.002$ giúp entropy rơi thẳng xuống \textbf{0.517}, \texttt{approx\_kl} tái kích hoạt an toàn ($\approx 0.004$).
+    \item \textbf{Cải thiện đồng bộ:} \texttt{flag\_rate} tập huấn luyện bứt phá từ $\sim 0.82$ lên \textbf{0.89--0.92}, đẩy \texttt{ep\_return} lên $97.9$ và $x_{\text{pos}} \to 2{,}688$.
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 11 (3.4): RQ3 Verification — Ablation Study gamma=0.90 vs 0.99
+% ============================================================================
+\activesec=3
+\begin{frame}{Kiểm chứng RQ3: Ablation 2 Seed ($\gamma=0.90$ vs. $\gamma=0.99$)}
+  \centering
+  \includegraphics[width=0.93\textwidth,height=0.35\textheight,keepaspectratio]{figures/s11_ablation_gamma.pdf}\\[0.06cm]
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{1.12}
+  \setlength{\tabcolsep}{7pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Cấu hình (\texttt{1-1}, 3M, $n=2$ seed)} & \textbf{Flag @ 0.5M} & \textbf{Bước đạt 0.8} & \textbf{$\mathcal{L}^{\text{VF}}$ cuối} & \textbf{Mean Eval} \\
+    \midrule
+    $\gamma = 0.90$ ($H_{\text{eff}} \approx 10$ bước) & \textbf{\color{navy}0.39 $\pm$ 0.04} & \textbf{\color{navy}0.78M} (sớm hơn 31\%) & 0.054 & 0.975 (1.00 / 0.95) \\
+    $\gamma = 0.99$ ($H_{\text{eff}} \approx 100$ bước) & 0.16 $\pm$ 0.13 & 1.13M & \textbf{\color{tealok}0.002} & \textbf{\color{tealok}1.000} (1.00 / 1.00) \\
+    \bottomrule
+  \end{tabular}\\[0.14cm]
+  \begin{flushleft}
+  \footnotesize
+  \textbf{\color{navy}Hệ quả thiết kế:} Đánh đổi tốc độ đầu kỳ ($\gamma=0.90$) vs. độ ổn định cuối kỳ ($\gamma=0.99$) $\Rightarrow$ chọn $\mathbf{\gamma = 0.95}$ cho các màn dài \texttt{4-1}, \texttt{7-1}.
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 12 (4.1): RQ4 Verification — Failure X-Position & 5-Seed Check
+% ============================================================================
+\activesec=4
+\begin{frame}{Kiểm chứng RQ4: Giải phẫu Điểm chết \& Kiểm chứng 5 Seed}
+  \centering
+  \includegraphics[width=0.95\textwidth,height=0.47\textheight,keepaspectratio]{figures/s12_failures_and_5seed.pdf}\\[0.10cm]
+  \begin{flushleft}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{0.22em}
+    \item \textbf{Xóa bỏ điểm nghẽn chính:} Pha 2 trên \texttt{7-1} đạt \textbf{0/20 lượt chết} tại bệ pháo ($1{,}388$) và Hammer Bros ($2{,}180$); \texttt{1-1} và \texttt{4-1} sạch điểm chết ($20/20$).
+    \item \textbf{Giải thích 4 lượt rớt của \texttt{7-1}:} $2$ lượt đồng pha tại $x=867$ (\texttt{noop\_steps}=19) + $2$ lượt nhiễu lấy mẫu ngẫu nhiên ($x=366, 1925$ ở \texttt{noop}=11).
+    \item \textbf{Không khớp quá mức một seed:} Trung bình 5 seed độc lập (\texttt{2027--2031}) tăng $0.820 \pm 0.112 \to \mathbf{0.860 \pm 0.058}$ (giảm gần một nửa độ lệch chuẩn).
+  \end{itemize}
+  \end{flushleft}
+\end{frame}
+
+% ============================================================================
+% Slide 13 (5.1): Limitations, Future Work, Team & Demo Transition
+% ============================================================================
+\activesec=5
+\begin{frame}{Giới hạn, Hướng Phát triển \& Chuẩn bị Demo Video}
+  \vspace{0.08cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \hspace{0.15cm}\accentblock{muted}{0.92\textwidth}{%
+        {\small\bfseries\color{ink}Giới hạn hiện tại}\\[0.3em]
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{0.34em}
+          \item \textbf{Thiếu bộ nhớ dài hạn:} Cửa sổ $4$ khung ($\approx 0.27\text{ s}$) khó chủ động chờ pha đạn khi \texttt{noop}=19.
+          \item \textbf{Độ phân giải $84\times 84$:} Búa bay nhỏ bị nhòe biên, giới hạn trần quanh $86\text{--}88\%$.
+          \item \textbf{Chi phí giả lập CPU:} Tốn $5\text{--}13\text{ h/lần}$ chạy, mới khảo sát sâu $2$ seed cho Ablation $\gamma$.
+        \end{itemize}
+      }
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \hspace{0.15cm}\accentblock{tealok}{0.92\textwidth}{%
+        {\small\bfseries\color{tealok}Hướng phát triển \& Phân công}\\[0.3em]
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{0.34em}
+          \item \textbf{Cải tiến kiến trúc:} Tích hợp RNN/LSTM sau Nature-CNN và lịch suy giảm $c_2$ liên tục theo \texttt{lr}.
+          \item \textbf{Đóng góp Nhóm 1:} Việt (Wrappers, Ablation $\gamma$), Sơn (Model, Phân tích lỗi), Quang (GAE/PPO, Màn \texttt{7-1}), Tín (Hạ tầng, Màn \texttt{1-1}, Báo cáo \& Slide).
+        \end{itemize}
+      }
+    \end{column}
+  \end{columns}
+  \vspace{0.32cm}
+  {\color{hairline}\hrule height 0.6pt}\vspace{0.20cm}
+  \footnotesize
+  \textbf{\color{navy}Chuyển sang Demo Chuẩn (\texttt{--episodes 20 --seed 2026}):}
+  \quad Video \texttt{1-1.mp4} (\textbf{1.00}) \quad$\cdot$\quad \texttt{4-1.mp4} (\textbf{1.00}) \quad$\cdot$\quad \texttt{7-1.mp4} (\textbf{0.80}).
+\end{frame}
+
+% ============================================================================
+% Slide 14 (5.2): Closing Slide
+% ============================================================================
+\activesec=0
+\begin{frame}[plain]
+  \vspace{1.45cm}
+  \begin{center}
+    {\fontsize{18.5}{23}\selectfont\bfseries\color{ink} Cảm ơn Thầy/Cô và các bạn đã lắng nghe!}\\[0.42cm]
+    {\large\color{navy} Mời Hội đồng đặt câu hỏi (Q\&A)}\\[1.0cm]
+    \begin{minipage}{0.95\textwidth}
+      {\color{hairline}\hrule height 0.8pt}\vspace{0.35cm}
+      \centering
+      {\footnotesize\bfseries\color{ink} Nhóm 1 — Trần Trung Tín $\cdot$ Đào Văn Việt $\cdot$ Lưu Uyên Sơn $\cdot$ Trần Đức Quang}\\[0.24cm]
+      {\scriptsize\color{muted}\texttt{bao-cao-nhom-1.pdf} \enspace$\cdot$\enspace \texttt{Nhom1\_MarioPPO\_Slides.\{pdf,pptx\}} \enspace$\cdot$\enspace \texttt{nhom-1.zip}}
+    \end{minipage}
+  \end{center}
+\end{frame}
+
+\end{document}
