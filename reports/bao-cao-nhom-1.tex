@@ -15,7 +15,7 @@
 \usepackage{fancyhdr}
 \usepackage{microtype}
 \usepackage{array}
-\usepackage[section]{placeins}
+\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 
 \renewcommand{\figurename}{Hình}
@@ -38,102 +38,111 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{MutedGray} Học phần Học tăng cường (HK1 2026--2027) --- Nhóm 1}
-\fancyhead[R]{\footnotesize\color{MutedGray} PPO Chinh phục Super Mario Bros}
-\fancyfoot[C]{\footnotesize\color{MutedGray} Trang \thepage}
+\fancyhead[L]{\footnotesize\color{MutedGray} Trường ĐH Công nghệ, ĐHQGHN --- Ngành Trí tuệ nhân tạo}
+\fancyhead[R]{\footnotesize\color{MutedGray} Báo cáo Đồ án Học tăng cường --- Nhóm 1}
+\fancyfoot[C]{\footnotesize\color{MutedGray} \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
 
 \makeatletter
-\renewcommand{\section}{\@startsection{section}{1}{\z@}{8pt plus 2pt minus 1pt}{4pt plus 1pt}{\large\bfseries\color{AccentBlue}}}
-\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{6pt plus 1.5pt minus 1pt}{2.5pt plus 1pt}{\normalsize\bfseries\color{DarkText}}}
+\renewcommand{\section}{\@startsection{section}{1}{\z@}{7.5pt plus 2pt minus 1pt}{3.5pt plus 1pt}{\large\bfseries\color{AccentBlue}}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\z@}{5.5pt plus 1.5pt minus 1pt}{2.2pt plus 1pt}{\normalsize\bfseries\color{DarkText}}}
 \makeatother
 
 \begin{document}
-\thispagestyle{empty}
+\thispagestyle{plain}
 
-% ==================== TIÊU ĐỀ & TÁC GIẢ ====================
+% ==================== TIÊU ĐẦU CHUẨN UET ====================
 \begin{center}
-  {\small\sffamily\bfseries\color{AccentBlue} BÁO CÁO ĐỒ ÁN CUỐI KỲ --- HỌC PHẦN HỌC TĂNG CƯỜNG (HK1, 2026--2027)}\\[4pt]
+  {\small\bfseries ĐẠI HỌC QUỐC GIA HÀ NỘI \quad$\cdot$\quad TRƯỜNG ĐẠI HỌC CÔNG NGHỆ}\\[2pt]
+  {\footnotesize\sffamily\bfseries\color{AccentBlue} BÁO CÁO ĐỒ ÁN CUỐI KỲ HỌC PHẦN HỌC TĂNG CƯỜNG (HK1, 2026--2027) $\;\mid\;$ NGÀNH: TRÍ TUỆ NHÂN TẠO}\\[5pt]
   {\Large\bfseries\color{DarkText} Tối ưu hóa Chính sách Cắt ngưỡng kết hợp Học chuyển giao và Điều tiết Entropy Hai pha Chinh phục Super Mario Bros từ Điểm ảnh}\\[5pt]
-  {\normalsize \textbf{Nhóm 1:} Việt $\cdot$ Sơn $\cdot$ Quang $\cdot$ Tín}\\[2pt]
-  {\footnotesize\color{MutedGray} Môi trường: \texttt{mo-supermario-v0} (MO-Gymnasium 1.3.2) $\;\mid\;$ Giao thức chấm chuẩn: \texttt{--episodes 20 --seed 2026}}
+  {\small \textbf{Nhóm 1:} Trần Trung Tín (\texttt{24022465}) $\;\cdot\;$ Đào Văn Việt (\texttt{24022489}) $\;\cdot\;$ Lưu Uyên Sơn (\texttt{24022441}) $\;\cdot\;$ Trần Đức Quang (\texttt{24022435})}\\[2pt]
+  {\footnotesize\color{MutedGray} Môi trường: \texttt{mo-supermario-v0} (MO-Gymnasium 1.3.2) $\;\mid\;$ Giao thức đánh giá công khai: \texttt{--episodes 20 --seed 2026}}
 \end{center}
-\noindent\rule{\linewidth}{0.8pt}
+\noindent\rule{\linewidth}{0.7pt}
 
-% ==================== TÓM TẮT (5 CÂU CHUẨN) ====================
+% ==================== TÓM TẮT & TỪ KHÓA (PHỤ LỤC 03 UET + 5 CÂU CHUẨN) ====================
 \begin{quote}
 \small
-\noindent\textbf{Tóm tắt.} Huấn luyện tác tử chơi trò chơi hành động trực tiếp từ điểm ảnh thô đặt ra thách thức lớn về tín hiệu thưởng thưa, chướng ngại vật động có tính ngẫu nhiên cao và chi phí giả lập CPU lớn. Trong quá trình áp dụng thuật toán Proximal Policy Optimization (PPO) trên các màn nâng cao như \texttt{7-1}, chúng tôi phát hiện nguyên nhân cốt lõi gây suy giảm tỉ lệ đánh giá ngẫu nhiên là hiện tượng \emph{phình ngược entropy cuối kỳ}: khi tốc độ học suy giảm tuyến tính về gần $0$, thành phần phạt entropy cố định lại khuếch đại độ bất định của chính sách, làm tụt tỉ lệ chạm cờ trên \texttt{--seed 2026} xuống $0.70$ dù chính sách tham lam của cùng bộ trọng số đã đạt $0.85$. Để giải quyết nút thắt này, nhóm tự cài đặt trọn vẹn hệ thống Actor--Critic PPO không dùng thư viện ngoài, kết hợp các wrapper hỗ trợ chỉ kích hoạt lúc huấn luyện, học chuyển giao liên màn và lịch trình tinh chỉnh hai pha điều tiết hệ số entropy. Cụ thể, các wrapper cắt lượt không tiến triển và thưởng chạm cờ rút ngắn thời gian thoát điểm nghẽn, học chuyển giao từ màn \texttt{1-1} tăng tốc hội tụ trên màn dài \texttt{4-1}, còn pha tinh chỉnh thứ hai ($c_2: 0.01 \to 0.002$, $\text{lr} = 6\times 10^{-5}$, $\text{target\_kl} = 0.015$) nén entropy từ $0.753$ xuống $0.517$ trong tổng ngân sách $9.99\text{M} \le 10\text{M}$ bước. Kết quả thực nghiệm vượt qua \textbf{89/89 (100\%)} bài kiểm thử \texttt{pytest}, đạt tỉ lệ chạm cờ tuyệt đối \textbf{1.00 (20/20)} trên cả màn bắt buộc \texttt{1-1} và màn thưởng \texttt{4-1}, đồng thời nâng màn ngoài danh sách \texttt{7-1} từ $0.70$ lên \textbf{0.80 (16/20 --- VƯỢT)} với trung bình 5 seed độc lập đạt $\mathbf{0.860 \pm 0.058}$.
+\noindent\textbf{TÓM TẮT.} Điều khiển tác tử chơi trò chơi hành động trực tiếp từ điểm ảnh thô trên \texttt{mo-supermario-v0} đặt ra thách thức lớn về tín hiệu thưởng đa mục tiêu thưa, chướng ngại vật động có tính ngẫu nhiên và chi phí giả lập CPU cao. Khi áp dụng thuật toán Proximal Policy Optimization (PPO) chuẩn trên các màn nâng cao như \texttt{7-1}, chúng tôi phát hiện nguyên nhân cốt lõi làm suy giảm hiệu năng dưới giao thức đánh giá lấy mẫu ngẫu nhiên là hiện tượng \emph{phình ngược entropy cuối kỳ}: khi tốc độ học suy giảm tuyến tính về gần $0$, thành phần thưởng entropy cố định chiếm ưu thế tương đối và khuếch đại độ bất định của chính sách, kéo tỉ lệ chạm cờ trên \texttt{--seed 2026} xuống $0.70$ dù chính sách tham lam của cùng bộ trọng số đã đạt $0.85$. Để khắc phục nút thắt này, nhóm tự cài đặt trọn vẹn hệ thống Actor--Critic PPO thuần PyTorch kết hợp các wrapper định hình chỉ kích hoạt lúc huấn luyện, học chuyển giao liên màn và lịch trình tinh chỉnh điều tiết entropy hai pha. Cụ thể, wrapper cắt lượt không tiến triển và thưởng chạm cờ rút ngắn thời gian thoát điểm nghẽn cục bộ, cơ chế nạp trọng số từ màn \texttt{1-1} tăng tốc hội tụ đặc trưng thị giác trên màn dài \texttt{4-1}, còn pha tinh chỉnh thứ hai ($c_2: 0.01 \to 0.002$, $\text{lr} = 6\times 10^{-5}$, $\text{target\_kl} = 0.015$) nén entropy từ $0.753$ xuống $0.517$ trong tổng ngân sách $9.51\text{M} \le 10\text{M}$ bước. Thực nghiệm vượt qua \textbf{89/89 (100\%)} bài kiểm thử \texttt{pytest}, đạt tỉ lệ chạm cờ \textbf{1.00 (20/20)} trên màn bắt buộc \texttt{1-1} và màn thưởng \texttt{4-1}, đồng thời nâng màn ngoài danh sách \texttt{7-1} từ $0.70$ lên \textbf{0.80 (16/20)} trên \texttt{--seed 2026} với trung bình 5 seed độc lập đạt $\mathbf{0.860 \pm 0.058}$.\\[3pt]
+\noindent\textbf{\emph{Từ khóa:}} Học tăng cường sâu, Tối ưu hóa chính sách cắt ngưỡng (PPO), Học chuyển giao, Điều tiết entropy.
 \end{quote}
 
-\noindent\textbf{Đóng góp chính.}
+% ==================== MỞ ĐẦU (INVERTED FUNNEL) ====================
+\section*{Mở đầu}
+Bài toán huấn luyện tác tử điều khiển trò chơi điện tử trực tiếp từ điểm ảnh thô là thước đo kinh điển cho khả năng kết hợp biểu diễn thị giác với ra quyết định tuần tự dưới thông tin quan sát không đầy đủ~\cite{mnih2015human}. Trên môi trường đa mục tiêu \texttt{mo-supermario-v0}~\cite{alegre2023mogym}, tác tử phải chuyển đổi chuỗi khung ảnh RGB $240\times 256$ và véc-tơ thưởng 5 chiều thành các tổ hợp nút bấm thời gian thực để vượt qua địa hình hố nhảy, ống cống và kẻ địch di chuyển theo chu kỳ~\cite{iai2026rl}. Sự kết hợp giữa kiến trúc trích xuất đặc trưng tích chập Nature-CNN~\cite{mnih2015human}, ước lượng lợi thế tổng quát GAE~\cite{schulman2016gae} và mục tiêu vùng tin cậy cắt ngưỡng PPO~\cite{schulman2017ppo, huang2022ppo37} tạo nên khung giải pháp chuẩn nhờ tính ổn định gradient và hiệu quả tận dụng mẫu trên nhiều epoch.
+
+Tuy nhiên, khi mở rộng từ các màn địa hình tĩnh (\texttt{1-1}) sang màn có mật độ kẻ địch động dày đặc (\texttt{7-1} với bệ pháo Bullet Bill và cặp Hammer Bros), cấu hình PPO tiêu chuẩn bộc lộ độ vênh lớn giữa năng lực biểu diễn của mạng và kết quả chấm điểm công khai. Vì giao thức đánh giá~\cite{iai2026rl} giữ nguyên cơ chế \emph{lấy mẫu hành động ngẫu nhiên} từ phân phối chính sách $\pi_{\boldsymbol{\theta}}(\cdot|\mathbf{s}_t)$ sau $n_i \in \{0,\dots,30\}$ bước \texttt{NOOP} khởi đầu, mọi nhiễu xác suất ở các nút nhảy chính xác đều tích lũy thành xác suất tử vong dọc màn chơi. Phân tích định lượng của nhóm chỉ ra rằng ở nửa cuối quá trình huấn luyện dài hạn, khi lịch giảm tốc độ học tuyến tính làm suy yếu biên độ cập nhật lợi thế, hệ số entropy cố định $c_2 = 0.01$ đẩy entropy chính sách phình ngược từ $0.570$ lên $0.753$, làm mất $15$ điểm phần trăm tỉ lệ chạm cờ so với đánh giá tham lam.
+
+Từ chẩn đoán đó, chúng tôi xây dựng hệ thống Actor--Critic PPO hoàn chỉnh tuân thủ nghiêm ngặt quy định cô lập mẹo huấn luyện~\cite{iai2026rl}, kết hợp học chuyển giao từ trọng số màn cơ sở \texttt{1-1} và pha tinh chỉnh điều tiết hệ số entropy để chuyển hóa năng lực ẩn của mạng thành hành vi vượt màn ổn định (Hình~\ref{fig:teaser}). Ba đóng góp chính của báo cáo gồm:
 \begin{itemize}
-  \item \textbf{Chẩn đoán hiện tượng phình ngược entropy cuối kỳ:} Phân tích định lượng trên màn \texttt{7-1} chỉ ra rằng khi tốc độ học giảm tuyến tính về $0$ với $c_2 = 0.01$, entropy tăng ngược từ $0.570$ lên $0.753$, gây mất $15$ điểm phần trăm giữa đánh giá tham lam ($0.85$) và lấy mẫu ngẫu nhiên ($0.70$).
-  \item \textbf{Thiết kế hệ thống PPO sạch chuẩn và tinh chỉnh hai pha:} Tự cài đặt hoàn chỉnh chuỗi wrapper, mạng Nature-CNN ($1.688\text{M}$ tham số), GAE tách bạch \texttt{terminated}/\texttt{truncated}, vòng cập nhật PPO, cùng học chuyển giao (\texttt{init\_ckpt}) và pha tinh chỉnh điều tiết entropy ($c_2 = 0.002$) tuân thủ tuyệt đối Quy định 3.5.
-  \item \textbf{Hiệu năng vượt trội trên toàn bộ hạng mục chấm:} Đạt \textbf{89/89} bài \texttt{pytest} (30/30đ), \textbf{1.00} trên \texttt{1-1} (25/25đ), \textbf{1.00} trên \texttt{4-1} (15/15đ), và \textbf{0.80} trên \texttt{7-1} (+10/10đ thưởng; 0/20 lượt chết tại Hammer Bros và bệ pháo Bullet Bill), cùng thí nghiệm đối chứng $\gamma = 0.90$ vs. $\gamma = 0.99$ trên 2 seed chứng minh tốc độ hội tụ sớm hơn $31\%$ của $\gamma = 0.90$.
+  \item \textbf{Chẩn đoán cơ chế phình ngược entropy cuối kỳ:} Xác định định lượng hiện tượng entropy tăng ngược ($0.570 \to 0.753$) khi $\text{lr} \to 0$ dưới $c_2 = 0.01$ trên màn \texttt{7-1}, lý giải khoảng cách hiệu năng giữa chính sách tham lam ($0.85$) và lấy mẫu ngẫu nhiên ($0.70$).
+  \item \textbf{Thiết kế hệ thống PPO sạch chuẩn và tinh chỉnh hai pha:} Tự cài đặt toàn bộ chuỗi wrapper, mạng Nature-CNN ($1.688\text{M}$ tham số), GAE tách bạch \texttt{terminated}/\texttt{truncated}, vòng cập nhật PPO kèm cơ chế học chuyển giao (\texttt{init\_ckpt}) và pha tinh chỉnh giảm $c_2 \to 0.002$ có kiểm soát phân kỳ KL.
+  \item \textbf{Kiểm chứng thực nghiệm toàn diện trên nhiều màn và đa seed:} Đạt \textbf{89/89} bài kiểm thử \texttt{pytest}, tỉ lệ chạm cờ \textbf{1.00 (20/20)} trên \texttt{1-1} và \texttt{4-1}, nâng \texttt{7-1} lên \textbf{0.80 (16/20)} trên \texttt{--seed 2026} ($\mathbf{0.860 \pm 0.058}$ trên 5 seed độc lập), cùng nghiên cứu đối chứng 2 seed làm rõ đánh đổi tốc độ--độ ổn định giữa $\gamma = 0.90$ và $\gamma = 0.99$.
 \end{itemize}
 
-\begin{figure}[!htbp]
+\begin{figure}[t!]
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_teaser.pdf}
-  \caption{\textbf{Chẩn đoán phình entropy trên màn \texttt{7-1} và đánh đổi tỉ lệ chạm cờ theo ngân sách bước.} \textbf{(a)} So với Pha 1 ($8\text{M}$ bước, $H=0.75$), Pha 2 tinh chỉnh ($9.51\text{M}$, $c_2=0.002$, $H=0.52$) nâng đánh giá chuẩn \texttt{--seed 2026} từ $0.70 \to \mathbf{0.80}$, nâng trung bình 5 seed độc lập (100 lượt) từ $0.82 \pm 0.11 \to \mathbf{0.86 \pm 0.06}$ (giảm gần một nửa độ lệch chuẩn) và nâng tỉ lệ vượt Hammer Bros lên $\mathbf{1.00}$. \textbf{(b)} Cả ba màn nộp (\texttt{1-1}, \texttt{4-1}, \texttt{7-1} Pha 2) đều nằm gọn trong vùng đạt chuẩn ($\ge 0.80$, $\le 10\text{M}$ bước).}
+  \caption{\textbf{Chẩn đoán phình ngược entropy trên màn \texttt{7-1} và đánh đổi tỉ lệ chạm cờ theo ngân sách bước.} \textbf{(a)} So với Pha 1 ($8\text{M}$ bước, $c_2=0.01, H=0.75$), Pha 2 tinh chỉnh ($9.51\text{M}$, $c_2=0.002, H=0.52$) nâng kết quả chuẩn \texttt{--seed 2026} từ $0.70 \to \mathbf{0.80}$, nâng trung bình 100 lượt qua 5 seed độc lập từ $0.82 \pm 0.11 \to \mathbf{0.86 \pm 0.06}$ và xóa bỏ thất bại tại cụm Hammer Bros trên tập chấm chuẩn ($\mathbf{1.00}$). \textbf{(b)} Cả ba checkpoint nộp (\texttt{1-1}, \texttt{4-1}, \texttt{7-1} Pha 2) đều nằm trong vùng mục tiêu ($\ge 0.80$, $\le 10\text{M}$ bước).}
   \label{fig:teaser}
 \end{figure}
 
 % ==================== MỤC 1 ====================
-\section{Cài đặt hệ thống, Kiến trúc, Độ phức tạp và Kiểm thử (\texttt{pytest})}
+\section{Cài đặt Hệ thống, Kiến trúc, Độ phức tạp và Kiểm thử (\texttt{pytest})}
 
-\subsection{Mô hình hóa bài toán và Chuỗi Wrapper (\texttt{wrappers.py}, \texttt{env.py})}
-Môi trường \texttt{mo-supermario-v0} trả về ảnh RGB $240\times 256\times 3$ và phần thưởng véc-tơ 5 chiều $\mathbf{r}_t \in \mathbb{R}^5$ gồm năm thành phần $(r_x,\allowbreak r_{\text{time}},\allowbreak r_{\text{death}},\allowbreak r_{\text{coin}},\allowbreak r_{\text{enemy}})^\top$. Chúng tôi xấp xỉ bài toán quan sát không đầy đủ thành một MDP bằng cách xếp chồng $C = 4$ khung ảnh xám liên tiếp thành trạng thái $\mathbf{s}_t \in \{0,\dots,255\}^{4\times 84\times 84}$, kết hợp tập hành động rời rạc \texttt{simple} ($|\mathcal{A}| = 7$ tổ hợp nút). Hình~\ref{fig:arch} minh họa luồng dữ liệu đầu-cuối, trong đó phần tiền xử lý chung đồng nhất giữa huấn luyện và chấm điểm:
+\subsection{Mô hình hóa MDP và Chuỗi Wrapper (\texttt{wrappers.py}, \texttt{env.py})}
+Môi trường \texttt{mo-supermario-v0}~\cite{alegre2023mogym} xuất khung ảnh RGB $240\times 256\times 3$ và phần thưởng véc-tơ $\mathbf{r}_t = (r_x,\allowbreak r_{\text{time}},\allowbreak r_{\text{death}},\allowbreak r_{\text{coin}},\allowbreak r_{\text{enemy}})^\top \in \mathbb{R}^5$ ở mỗi bước. Để khôi phục tính Markov cho vận tốc nhảy và hướng chuyển động của đạn/quái từ ảnh tĩnh, ta xếp chồng $C = 4$ khung ảnh xám liên tiếp thành trạng thái $\mathbf{s}_t \in \{0,\dots,255\}^{4\times 84\times 84}$ trên tập hành động rời rạc \texttt{simple} ($|\mathcal{A}| = 7$). Hình~\ref{fig:arch} biểu diễn chính xác thứ tự chuỗi wrapper trong \texttt{env.py}:
 \begin{itemize}
-  \item \texttt{FrameSkip(skip=4)}: Lặp hành động tối đa $4$ khung, dừng ngay khi \texttt{terminated} hoặc \texttt{truncated}; cộng dồn véc-tơ thưởng kiểu \texttt{np.float32}; trả \texttt{np.maximum} theo từng điểm ảnh của \emph{hai khung cuối} để khử hiện tượng nhấp nháy sprite của phần cứng NES (hoặc trả khung duy nhất nếu lượt kết thúc ở bước đầu).
-  \item \texttt{GrayResize(size=84)}: Chuyển ảnh xám theo độ sáng (\emph{luminance}, \texttt{cv2.COLOR\_RGB2GRAY}) thay vì trung bình cộng 3 kênh, co giãn về $84\times 84$ bằng \texttt{cv2.INTER\_AREA} và cập nhật không gian quan sát \texttt{Box(0, 255, (84, 84), uint8)}.
-  \item \texttt{ScalarizeReward(weights)}: Xác thực số chiều trọng số $\mathbf{w} \in \mathbb{R}^5$ khớp với \texttt{reward\_space} (ném \texttt{ValueError} nếu lệch), trả phần thưởng vô hướng $r_t = \mathbf{w}^\top \mathbf{r}_t \in \mathbb{R}$ với $\mathbf{w} = [1.0, 1.0, 2.0, 0.05, 0.05]^\top$ và bảo toàn véc-tơ gốc trong \texttt{info["vector\_reward"]}.
-  \item \textbf{Hai wrapper hỗ trợ hợp lệ (chỉ bật trong khối \texttt{if not eval\_mode:} của \texttt{env.py}):} (i) \texttt{NoProgressTruncation} gán \texttt{truncated=True} khi tọa độ $x$ không vượt kỷ lục \texttt{\_max\_x} trong $K$ bước liên tiếp và luôn kiểm tra điều kiện \texttt{not terminated} để không làm sai lệch bootstrap; (ii) \texttt{MarioRewardShaping} cộng \texttt{flag\_bonus} vào bản sao thành phần $r_x$ khi \texttt{flag\_get=True} trước bước vô hướng hóa nhằm củng cố tín hiệu về đích.
+  \item \texttt{FrameSkip(skip=4)}: Lặp hành động tối đa $4$ khung NES và dừng ngay khi \texttt{terminated} hoặc \texttt{truncated}; cộng dồn véc-tơ thưởng kiểu \texttt{np.float32}; trả cực đại theo từng điểm ảnh (\texttt{np.maximum}) của \emph{hai khung cuối} để triệt tiêu hiện tượng nhấp nháy sprite chẵn/lẻ của phần cứng NES (hoặc trả khung duy nhất nếu lượt dừng ngay bước đầu).
+  \item \textbf{Nhánh hỗ trợ chỉ bật khi huấn luyện (\texttt{eval\_mode=False}):} Đặt ngay sau \texttt{FrameSkip} và trước \texttt{ScalarizeReward}, gồm: (i) \texttt{NoProgressTruncation} gán \texttt{truncated=True} khi tọa độ $x$ không vượt kỷ lục \texttt{\_max\_x} sau $K$ bước liên tiếp (kèm khóa bảo vệ \texttt{not terminated}); (ii) \texttt{MarioRewardShaping} cộng \texttt{flag\_bonus} vào bản sao $r_x$ khi \texttt{flag\_get=True}; và (iii) \texttt{RandomNoopStart(30)} đa dạng hóa pha xuất phát.
+  \item \texttt{ScalarizeReward(weights)} \& \texttt{GrayResize(size=84)}: \texttt{ScalarizeReward} kiểm tra chiều trọng số $\mathbf{w} \in \mathbb{R}^5$ khớp \texttt{reward\_space} (ném \texttt{ValueError} nếu lệch), trả phần thưởng vô hướng $r_t = \mathbf{w}^\top \mathbf{r}_t \in \mathbb{R}$ với $\mathbf{w} = [1.0, 1.0, 2.0, 0.05, 0.05]^\top$ và lưu véc-tơ gốc vào \texttt{info["vector\_reward"]}. Tiếp đó, \texttt{GrayResize} chuyển ảnh xám theo công thức độ sáng (\texttt{cv2.COLOR\_RGB2GRAY}), co giãn về $84\times 84$ bằng nội suy vùng \texttt{cv2.INTER\_AREA}, nối tiếp \texttt{FrameStack(4)} và \texttt{RecordEpisodeStatistics}. Riêng \texttt{NormalizeReward($\gamma$)} được bọc ngoài cùng chỉ khi \texttt{eval\_mode=False} để ổn định biên độ mục tiêu Critic mà vẫn giữ nguyên lợi tức thô trong nhật ký.
 \end{itemize}
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig2_architecture.pdf}
-  \caption{\textbf{Luồng tiền xử lý dữ liệu và kiến trúc mạng \texttt{ActorCritic} dùng chung thân Nature-CNN.} Mọi mẹo huấn luyện (khung nét đứt màu cam) được cô lập hoàn toàn trong nhánh \texttt{if not eval\_mode:}. Toàn bộ ký hiệu tensor $\mathbf{s}_t$, $\mathbf{h}_t$, chính sách $\pi_{\boldsymbol{\theta}}$ và hàm giá trị $V_{\boldsymbol{\theta}}$ khớp 1--1 với các công thức trong Mục~1.2--1.3.}
+  \caption{\textbf{Chuỗi wrapper theo đúng thứ tự thực thi trong \texttt{env.py} và kiến trúc mạng \texttt{ActorCritic}.} Nhánh nét đứt màu cam (\texttt{eval=False}) tách rõ các mẹo định hình trước \texttt{ScalarizeReward} và bước chuẩn hóa sau \texttt{RecordEpisodeStatistics}, đảm bảo không gian quan sát $\mathbf{s}_t$ đồng nhất tuyệt đối giữa huấn luyện và chấm điểm.}
   \label{fig:arch}
 \end{figure}
 
 \subsection{Kiến trúc mạng \texttt{ActorCritic} (\texttt{model.py}) và Phân tích Độ phức tạp}
-Nhóm xây dựng mạng \texttt{ActorCritic} chia sẻ thân trích xuất đặc trưng Nature-CNN nhận thuần điểm ảnh chuẩn hóa $\tilde{\mathbf{s}}_t = \mathbf{s}_t / 255.0 \in [0, 1]^{4\times 84\times 84}$ (tuyệt đối không dùng RAM hay \texttt{info}): ba lớp tích chập \texttt{Conv2d} ($4\to 32$, $k=8, s=4$; $32\to 64$, $k=4, s=2$; $64\to 64$, $k=3, s=1$) nối tiếp \texttt{Flatten(3136)} và \texttt{Linear(3136, 512)} kèm kích hoạt ReLU cho biểu diễn ẩn $\mathbf{h}_t \in \mathbb{R}^{512}$, phân nhánh thành đầu Actor $\mathbf{z}_t = \mathbf{W}_\pi \mathbf{h}_t + \mathbf{b}_\pi \in \mathbb{R}^7$ và đầu Critic $V_{\boldsymbol{\theta}}(\mathbf{s}_t) \in \mathbb{R}$. Toàn bộ lớp trong thân dùng khởi tạo trực giao $\text{gain}=\sqrt{2}$, đầu Critic dùng $\text{gain}=1.0$, còn đầu Actor dùng $\mathbf{\text{gain}=0.01}$ để phân phối khởi tạo gần đều ($\max_a |\pi_0(a|\mathbf{s}) - 1/7| < 0.05$, $H(\pi_0) \approx \ln 7 \approx 1.946$).
+Mạng \texttt{ActorCritic} dùng chung thân trích xuất đặc trưng Nature-CNN~\cite{mnih2015human} nhận duy nhất tensor điểm ảnh chuẩn hóa $\tilde{\mathbf{s}}_t = \mathbf{s}_t / 255.0 \in [0, 1]^{4\times 84\times 84}$ (không đọc RAM hay \texttt{info}): ba tầng tích chập \texttt{Conv2d} ($4\to 32$, $k=8, s=4$; $32\to 64$, $k=4, s=2$; $64\to 64$, $k=3, s=1$) nối tiếp \texttt{Flatten(3136)} và \texttt{Linear(3136, 512)} kèm kích hoạt ReLU sinh biểu diễn ẩn $\mathbf{h}_t \in \mathbb{R}^{512}$, trước khi tách thành đầu Actor $\mathbf{z}_t = \mathbf{W}_\pi \mathbf{h}_t + \mathbf{b}_\pi \in \mathbb{R}^7$ ($\mathbf{W}_\pi \in \mathbb{R}^{7\times 512}$) và đầu Critic $V_{\boldsymbol{\theta}}(\mathbf{s}_t) \in \mathbb{R}$. Theo chuẩn khởi tạo trực giao của PPO~\cite{huang2022ppo37}, các lớp thân dùng $\text{gain}=\sqrt{2}$, đầu Critic dùng $\text{gain}=1.0$, và đầu Actor dùng $\mathbf{\text{gain}=0.01}$ để chính sách ban đầu tiệm cận phân phối đều ($\max_{a \in \mathcal{A}} |\pi_0(a|\mathbf{s}) - 1/7| < 0.05$, $H(\pi_0) \approx \mathrm{ln}\,7 \approx 1.946$).
 
-\noindent\textbf{Phân tích độ phức tạp giải pháp.} Với $C=4$, $|\mathcal{A}|=7$, $d=512$, mô hình có đúng \textbf{1,688,232 tham số} (thân CNN+FC: $1{,}684{,}128$; Actor: $3{,}591$; Critic: $513$), chiếm $\approx 6.44\text{ MB}$ ở độ chính xác FP32 ($\approx 20.28\text{ MB}$ khi lưu kèm trạng thái Adam). Mỗi vòng cập nhật thu lô $B = T \cdot N = 4{,}096$ mẫu tiêu tốn bộ nhớ đệm $O(B \cdot 4 \cdot 84^2) \approx 115\text{ MB}$ (\texttt{uint8}), tính GAE trong thời gian tuyến tính $O(T \cdot N)$, và thực hiện $E = 4$ epoch $\times M = 8$ mini-batch ($32$ bước gradient cỡ $512$) với độ phức tạp $O(E \cdot B \cdot C_{\text{CNN}})$. Nhờ mạng nhỏ gọn, nút cổ chai thời gian thực tế nằm ở trình giả lập CPU NES thay vì tính toán gradient trên GPU.
+\noindent\textbf{Phân tích độ phức tạp không gian và thời gian.} Với $C=4$, $|\mathcal{A}|=7$, chiều ẩn $d=512$, mô hình có \textbf{1,688,232 tham số} (thân CNN+FC: $1{,}684{,}128$; Actor: $3{,}591$; Critic: $513$), chiếm $\approx 6.44\text{ MB}$ ở chuẩn FP32 ($\approx 20.28\text{ MB}$ khi lưu kèm momen Adam). Mỗi chu kỳ thu thập lô $B = T \cdot N = 4{,}096$ mẫu tốn bộ nhớ đệm $O(B \cdot C \cdot 84^2) \approx 115\text{ MB}$ (\texttt{uint8}), truy hồi GAE trong thời gian tuyến tính $O(T \cdot N)$, và cập nhật $E = 4$ epoch $\times M = 8$ mini-batch ($32$ bước gradient cỡ $512$) với chi phí $O(E \cdot B \cdot C_{\text{CNN}})$. Do mạng gọn nhẹ, nút cổ chai thời gian thực tế nằm ở giả lập tuần tự CPU NES thay vì lan truyền ngược trên GPU.
 
-\subsection{Toán học GAE và Vòng cập nhật PPO (\texttt{ppo.py})}
-Để giảm phương sai ước lượng lợi thế mà vẫn bảo toàn giá trị tương lai cho các lượt bị cắt bởi giới hạn thời gian hoặc \texttt{NoProgressTruncation}, ta tách bạch tín hiệu kết thúc thật $d_t \in \{0, 1\}$ (\texttt{terminated}) và tín hiệu bị cắt $c_t \in \{0, 1\}$ (\texttt{truncated}) trên đoạn thu $t \in \{0,\dots,T-1\}$. Đặt $V^{\text{next}}_t = V_{\text{final},t}$ nếu $c_t = 1$, ngược lại lấy $V_{\text{last}}$ tại biên $t = T-1$ hoặc $V_{t+1}$ tại $t < T-1$. Truy hồi ngược GAE và mục tiêu Critic $R_t \in \mathbb{R}$ được định nghĩa như sau:
+\subsection{Toán học Ước lượng Lợi thế GAE và Vòng cập nhật PPO (\texttt{ppo.py})}
+Để cân bằng phương sai và độ chệch khi ước lượng lợi thế mà không đánh mất giá trị tương lai của các lượt bị cắt do hết giờ hoặc \texttt{NoProgressTruncation}, ta tách rạch ròi cờ kết thúc thật $d_t \in \{0, 1\}$ (\texttt{terminated}) và cờ bị cắt $c_t \in \{0, 1\}$ (\texttt{truncated}) trên đoạn thu $t \in \{0,\dots,T-1\}$ của $N$ môi trường song song. Đặt giá trị kế tiếp $V^{\text{next}}_t = V_{\text{final},t}$ nếu $c_t = 1$, ngược lại lấy $V_{\text{last}}$ tại biên $t = T-1$ hoặc $V(\mathbf{s}_{t+1})$ khi $t < T-1$. Sai số TD $\delta_t \in \mathbb{R}$, truy hồi ngược GAE $A_t \in \mathbb{R}$~\cite{schulman2016gae} và mục tiêu hồi quy Critic $R_t \in \mathbb{R}$ được xác định bởi:
 \begin{equation}
-  \delta_t = r_t + \underbrace{\gamma (1 - d_t) V^{\text{next}}_t}_{\text{Bootstrap kể cả khi bị cắt}} - V(\mathbf{s}_t), \qquad
-  A_t = \delta_t + \underbrace{\gamma \lambda (1 - d_t)(1 - c_t) A_{t+1}}_{\text{Ngắt truy hồi giữa hai lượt}}, \qquad
-  R_t = A_t + V(\mathbf{s}_t).
+  \delta_t = r_t + \underbrace{\gamma (1 - d_t) V^{\text{next}}_t}_{\text{Bootstrap kể cả khi bị cắt}} - V_{\boldsymbol{\theta}}(\mathbf{s}_t), \qquad
+  A_t = \delta_t + \underbrace{\gamma \lambda (1 - d_t)(1 - c_t) A_{t+1}}_{\text{Ngắt truy hồi qua ranh giới lượt}}, \qquad
+  R_t = A_t + V_{\boldsymbol{\theta}}(\mathbf{s}_t).
   \label{eq:gae}
 \end{equation}
-Ở bước cập nhật chính sách, để tận dụng mỗi đoạn thu cho nhiều bước gradient mà không đẩy chính sách mới $\pi_{\boldsymbol{\theta}}$ lệch khỏi chính sách thu mẫu $\pi_{\text{old}}$, ta chuẩn hóa lợi thế trên từng mini-batch theo độ lệch chuẩn tổng thể $\hat{A}_t = (A_t - \bar{A}) / (\sigma_A + 10^{-8})$ (giữ nguyên $R_t$), xác định tỉ số xác suất $\rho_t(\boldsymbol{\theta}) = \exp\!\big(\log \pi_{\boldsymbol{\theta}}(a_t|\mathbf{s}_t) - \log \pi_{\text{old}}(a_t|\mathbf{s}_t)\big)$, và tối thiểu hóa hàm mất mát tổng:
+Nhờ cấu trúc nhân tử kép trong Phương trình~\eqref{eq:gae}, khi $c_t = 1$ và $d_t = 0$, $\delta_t$ vẫn cộng giá trị bootstrap $\gamma V_{\text{final},t}$ của trạng thái cuối lượt cũ, đồng thời tích $(1 - d_t)(1 - c_t) = 0$ ngăn lợi thế của lượt mới tại bước $t+1$ rò rỉ ngược về lượt trước.
+
+Trong pha tối ưu hóa nhiều epoch trên cùng lô mẫu, để khai thác bước gradient hiệu quả mà giữ chính sách mới $\pi_{\boldsymbol{\theta}}$ không trôi xa khỏi chính sách thu mẫu $\pi_{\text{old}}$~\cite{schulman2017ppo}, lợi thế trên từng mini-batch được chuẩn hóa theo độ lệch chuẩn tổng thể $\hat{A}_t = (A_t - \bar{A}) / (\sigma_A + 10^{-8})$ (giữ nguyên mục tiêu $R_t$), tỉ số xác suất được tính qua không gian logarit $\rho_t(\boldsymbol{\theta}) = \mathrm{exp}\!\big(\mathrm{log}\,\pi_{\boldsymbol{\theta}}(a_t|\mathbf{s}_t) - \mathrm{log}\,\pi_{\text{old}}(a_t|\mathbf{s}_t)\big)$, và mạng tối thiểu hóa hàm mất mát hợp nhất:
 \begin{equation}
   \mathcal{L}(\boldsymbol{\theta}) =
-  \underbrace{-\mathrm{mean}\!\Big(\min\!\big(\rho_t \hat{A}_t,\; \operatorname{clip}(\rho_t, 1-\epsilon, 1+\epsilon)\hat{A}_t\big)\Big)}_{\mathcal{L}^{\text{CLIP}}:\text{ Cải thiện chính sách trong vùng tin cậy}}
-  \;+\; c_1 \underbrace{\mathrm{mean}\!\big((V_{\boldsymbol{\theta}}(\mathbf{s}_t) - R_t)^2\big)}_{\mathcal{L}^{\text{VF}}:\text{ Hồi quy giá trị Critic}}
-  \;-\; c_2 \underbrace{\mathrm{mean}\!\big(H(\pi_{\boldsymbol{\theta}}(\cdot|\mathbf{s}_t))\big)}_{\text{Khuyến khích khám phá}}.
+  \underbrace{-\mathrm{mean}\!\Big(\mathrm{min}\!\big(\rho_t(\boldsymbol{\theta}) \hat{A}_t,\; \operatorname{clip}(\rho_t(\boldsymbol{\theta}), 1-\epsilon, 1+\epsilon)\hat{A}_t\big)\Big)}_{\mathcal{L}^{\text{CLIP}}:\text{ Cải thiện chính sách có chặn vùng tin cậy}}
+  \;+\; c_1 \underbrace{\mathrm{mean}\!\big((V_{\boldsymbol{\theta}}(\mathbf{s}_t) - R_t)^2\big)}_{\mathcal{L}^{\text{VF}}:\text{ Khớp hàm giá trị Critic}}
+  \;-\; c_2 \underbrace{\mathrm{mean}\!\big(H(\pi_{\boldsymbol{\theta}}(\cdot|\mathbf{s}_t))\big)}_{\text{Duy trì khám phá chính sách}}.
   \label{eq:ppo}
 \end{equation}
-Trong quá trình cập nhật, hai đại lượng chẩn đoán không gradient được theo dõi liên tục là $\mathrm{approx\_kl} = \mathrm{mean}((\rho_t - 1) - \log \rho_t)$ và $\mathrm{clipfrac} = \mathrm{mean}(\mathbb{I}[|\rho_t - 1| > \epsilon])$. Hàm \texttt{ppo\_update} lặp $E$ epoch, xáo trộn mẫu bằng \texttt{torch.randperm}, cắt chuẩn gradient toàn cục tại \texttt{max\_grad\_norm} $= 0.5$ và dừng sớm epoch nếu trung bình $\mathrm{approx\_kl} > \mathrm{target\_kl}$.
+Toán tử $\mathrm{min}$ trong Phương trình~\eqref{eq:ppo} tạo cận dưới bi quan (cực tiểu hóa đối số âm), triệt tiêu gradient mỗi khi $\rho_t$ vượt quá $1+\epsilon$ (với $\hat{A}_t > 0$) hoặc thấp hơn $1-\epsilon$ (với $\hat{A}_t < 0$). Song song đó, hàm \texttt{ppo\_update} theo dõi hai chỉ số chẩn đoán không gradient $\mathrm{approx\_kl} = \mathrm{mean}((\rho_t - 1) - \mathrm{log}\,\rho_t) \ge 0$ và $\mathrm{clipfrac} = \mathrm{mean}(\mathbb{I}[|\rho_t - 1| > \epsilon])$, xáo trộn mẫu bằng \texttt{torch.randperm}, cắt chuẩn gradient toàn cục tại $0.5$ và dừng sớm vòng lặp epoch nếu trung bình $\mathrm{approx\_kl} > \text{target\_kl}$.
 
-\subsection{Các lỗi thực tế đã khắc phục và Kết quả kiểm thử (\texttt{pytest})}
-Quá trình cài đặt và chạy liên nền tảng (Windows cục bộ, Kaggle, Google Colab, WSL2 Ubuntu) ghi nhận bốn lỗi kỹ thuật chính đã được xử lý triệt để: (1) \texttt{AsyncVectorEnv(context="forkserver")} lỗi trên Windows $\to$ chọn động \texttt{"spawn"} khi \texttt{sys.platform=="win32"} và \texttt{"forkserver"} trên Linux; (2) xung đột gói \texttt{gym-super-mario-bros 9.1.0} và \texttt{NumPy 2.x} gây lỗi \texttt{lost\_levels} và tràn số 16-bit $\to$ cố định đúng môi trường Python 3.12 với \texttt{mo-gymnasium==1.3.2}, \texttt{gym-super-mario-bros==7.4.0}, \texttt{nes-py==8.2.1}, \texttt{numpy==1.26.4}; (3) tình huống biên \texttt{NoProgressTruncation} khi Mario chết đúng bước kẹt thứ $K$ $\to$ ràng buộc \texttt{if not terminated:} kèm bài kiểm thử đơn vị; (4) tách bạch khóa \texttt{init\_ckpt} (nạp trọng số ở bước $0$ với Adam mới cho học chuyển giao) khỏi \texttt{resume} (khôi phục toàn trạng thái khi đứt phiên 12 giờ), đồng thời xác minh bằng mã băm SHA256 (\texttt{0b7246dd7b91138f...}) rằng cả \texttt{4-1} và \texttt{7-1} đều khởi tạo từ chính checkpoint \texttt{1-1} của nhóm. Bảng~\ref{tab:pytest} xác nhận 100\% bài kiểm thử vượt qua.
+\subsection{Các Lỗi Kỹ thuật Đã Khắc phục và Kết quả Kiểm thử Tự động}
+Quá trình phát triển và vận hành liên nền tảng (Windows cục bộ, WSL2 Ubuntu, Kaggle, Google Colab) đã phát hiện và xử lý triệt để bốn lỗi kỹ thuật thực tế: (1) \texttt{AsyncVectorEnv(context="forkserver")} ném ngoại lệ trên Windows $\to$ tự động chọn \texttt{"spawn"} khi \texttt{sys.platform=="win32"} và giữ \texttt{"forkserver"} trên Linux; (2) xung đột phiên bản \texttt{gym-super-mario-bros 9.1.0} và \texttt{NumPy 2.x} gây lỗi \texttt{lost\_levels} và tràn số 16-bit $\to$ khóa môi trường chuẩn Python 3.12 với \texttt{mo-gymnasium==1.3.2}, \texttt{gym-super-mario-bros==7.4.0}, \texttt{nes-py==8.2.1}, \texttt{numpy==1.26.4}; (3) trường hợp biên khi Mario chết đúng vào bước kẹt thứ $K$ của \texttt{NoProgressTruncation} làm bật đồng thời cả \texttt{terminated} lẫn \texttt{truncated} và gây bootstrap sai $\to$ bổ sung điều kiện \texttt{if not terminated:} kèm kiểm thử đơn vị riêng; (4) tách khóa \texttt{init\_ckpt} (chỉ nạp trọng số mạng ở \texttt{global\_step=0} với bộ tối ưu Adam mới cho học chuyển giao) khỏi \texttt{resume} (khôi phục toàn vẹn trạng thái khi hết phiên 12 giờ), đồng thời đối chiếu mã băm SHA256 (\texttt{0b7246dd7b91138f...}) xác nhận các nhánh \texttt{4-1} và \texttt{7-1} đều xuất phát từ chính checkpoint \texttt{1-1} của nhóm. Bảng~\ref{tab:pytest} tổng hợp kết quả kiểm thử tự động toàn dự án.
 
 \begin{table}[!htbp]
   \centering
-  \caption{\textbf{Kết quả bộ kiểm thử tự động \texttt{pytest} trên môi trường Linux Python 3.12 chuẩn.} Toàn bộ 89/89 bài kiểm thử công khai và mở rộng của nhóm đều đạt 100\% trong $29.35\text{ s}$, đáp ứng trọn vẹn Hạng mục A (30/30 điểm).}
+  \caption{\textbf{Kết quả bộ kiểm thử tự động \texttt{pytest} trên môi trường Linux Python 3.12 chuẩn.} Toàn bộ 89/89 bài kiểm thử công khai và mở rộng đều vượt qua 100\% trong $29.35\text{ s}$, đáp ứng trọn vẹn Hạng mục A (30/30 điểm).}
   \label{tab:pytest}
   \footnotesize
   \begin{tabular}{@{}llccc@{}}
     \toprule
-    \textbf{Tệp kiểm thử} & \textbf{Thành phần kiểm tra} & \textbf{Đạt ($\uparrow$)} & \textbf{Thời gian} & \textbf{Hạng mục A} \\
+    \textbf{Tệp kiểm thử} & \textbf{Thành phần kiểm tra} & \textbf{Đạt ($\uparrow$)} & \textbf{Thời gian ($\downarrow$)} & \textbf{Hạng mục A} \\
     \midrule
     \texttt{tests/test\_wrappers.py}    & \texttt{FrameSkip}, \texttt{GrayResize}, \texttt{ScalarizeReward} + mẹo học & 43 / 43 & 1.01 s & 6 / 6 đ \\
     \texttt{tests/test\_model.py}       & \texttt{ActorCritic} shape, dtype, khởi tạo đều $<0.05$, gradient & 6 / 6 & 2.07 s & 6 / 6 đ \\
@@ -141,141 +150,154 @@ Quá trình cài đặt và chạy liên nền tảng (Windows cục bộ, Kaggl
     \texttt{tests/test\_ppo.py}         & $\mathcal{L}^{\text{CLIP}}$, $\mathcal{L}^{\text{VF}}$, KL/clipfrac, \texttt{ppo\_update} & 10 / 10 & 2.30 s & 9 / 9 đ \\
     \texttt{tests/test\_pipeline.py}    & Huấn luyện + \texttt{resume}/\texttt{init\_ckpt} + đánh giá đầu-cuối & 6 / 6 & 16.82 s & Tích hợp \\
     \texttt{tests/test\_train\_infra.py} & Cấu hình YAML, W\&B logging, quản lý checkpoint & 10 / 10 & 4.13 s & Mở rộng \\
-    \texttt{tests/test\_plot\_report.py} & Kiểm thử vẽ 6 đường cong, ablation và phân bố $x_{\text{pos}}$ & 5 / 5 & 5.31 s & Mở rộng \\
+    \texttt{tests/test\_plot\_report.py} & Kiểm thử trích xuất 6 đường cong, ablation và phân bố $x_{\text{pos}}$ & 5 / 5 & 5.31 s & Mở rộng \\
     \midrule
-    \textbf{Tổng toàn dự án (\texttt{pytest -q})} & \textbf{100\% vượt qua mọi kiểm thử công khai \& mở rộng} & \textbf{89 / 89} & \textbf{29.35 s} & \textbf{30 / 30 đ} \\
+    \textbf{Tổng toàn dự án (\texttt{pytest -q})} & \textbf{Vượt qua 100\% kiểm thử công khai \& mở rộng} & \textbf{89 / 89} & \textbf{29.35 s} & \textbf{30 / 30 đ} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 % ==================== MỤC 2 ====================
-\section{Thiết lập huấn luyện và Kết quả đánh giá chính thức (RQ1 \& Hiệu năng)}
+\section{Thiết lập Huấn luyện và Đánh giá Hiệu năng Chuẩn (RQ1)}
 
-Mọi lần chạy đều giữ cố định cỡ lô thu $B = T \cdot N = 4{,}096$ và các siêu tham số PPO cốt lõi: tốc độ học khởi đầu $\text{lr}_0 = 2.5\times 10^{-4}$ giảm tuyến tính về $0$ (trừ Pha 2 màn \texttt{7-1}), $\text{Adam}(\epsilon_{\text{adam}} = 10^{-5})$, $\lambda = 0.95$, $\epsilon = 0.2$, $c_1 = 0.25$, $c_2 = 0.01$, \texttt{max\_grad\_norm} $= 0.5$, $E = 4$ epoch, $M = 8$ mini-batch, \texttt{noop\_max} $= 30$, \texttt{normalize\_reward} $=$ True và $\mathbf{w} = [1.0, 1.0, 2.0, 0.05, 0.05]^\top$. Bảng~\ref{tab:configs} và Bảng~\ref{tab:results} tổng hợp đầy đủ thiết lập đặc thù, phần cứng, tốc độ bước/giây (SPS), thời gian thực thi và kết quả chấm chính thức theo giao thức \texttt{--episodes 20 --seed 2026}.
+Phần thực nghiệm từ Mục~2 đến Mục~5 được thiết kế nhằm trả lời tuần tự bốn câu hỏi nghiên cứu: \textbf{RQ1} (Mục~2) --- Hệ thống đạt tốc độ huấn luyện và tỉ lệ chạm cờ chuẩn ra sao dưới ngân sách $\le 10\text{M}$ bước? \textbf{RQ2} (Mục~3) --- Các đường cong chẩn đoán có xác nhận trực tiếp hiệu ứng học chuyển giao và cơ chế phình ngược entropy cuối kỳ hay không? \textbf{RQ3} (Mục~4) --- Hệ số chiết khấu $\gamma$ chi phối sự đánh đổi giữa tốc độ học đầu kỳ và độ ổn định cuối kỳ như thế nào qua nhiều seed? \textbf{RQ4} (Mục~5) --- Những cấu trúc địa hình và điều kiện biên nào gây ra các lượt thất bại còn lại?
+
+\subsection{Thiết lập Cấu hình và Chiến lược Huấn luyện Liên màn}
+Để đảm bảo tính nhất quán khi đối chiếu, mọi nhánh chạy đều cố định cỡ lô thu mẫu $B = T \cdot N = 4{,}096$ cùng bộ siêu tham số PPO nền tảng~\cite{huang2022ppo37}: tốc độ học khởi đầu $\text{lr}_0 = 2.5\times 10^{-4}$ giảm tuyến tính về $0$ (ngoại trừ Pha 2 màn \texttt{7-1}), bộ tối ưu $\text{Adam}(\epsilon_{\text{adam}} = 10^{-5})$, $\lambda = 0.95$, ngưỡng cắt $\epsilon = 0.2$, $c_1 = 0.25$, \texttt{max\_grad\_norm} $= 0.5$, $E = 4$ epoch, $M = 8$ mini-batch, \texttt{noop\_max} $= 30$, \texttt{normalize\_reward} $=$ True và trọng số thưởng $\mathbf{w} = [1.0, 1.0, 2.0, 0.05, 0.05]^\top$. Trên màn cơ sở \texttt{1-1}, tác tử học từ đầu trong $4\text{M}$ bước với $\gamma = 0.90$ để ưu tiên tốc độ hội tụ. Khi chuyển sang màn thưởng \texttt{4-1} (dài hơn, có Lakitu ném Spinies từ trên cao) và màn ngoài danh sách \texttt{7-1} (mật độ đạn đại bác và búa dày), chúng tôi nạp trọng số thị giác--vận động từ checkpoint \texttt{1-1} tốt nhất (\texttt{step\_004001792.pt}) kết hợp nâng tầm nhìn chiết khấu lên $\gamma = 0.95$. Riêng \texttt{7-1} áp dụng thêm Pha 2 tinh chỉnh $1.99\text{M}$ bước (tổng tích lũy tối đa $9.99\text{M} \le 10\text{M}$) với $c_2$ hạ từ $0.01$ xuống $0.002$ và khóa $\text{target\_kl} = 0.015$. Bảng~\ref{tab:configs} tóm tắt cấu hình chi tiết của từng nhánh.
 
 \begin{table}[!htbp]
   \centering
-  \caption{\textbf{Thiết lập cấu hình cuối cùng của các màn chấm điểm và thí nghiệm đối chứng.} Mọi wrapper mẹo (\texttt{no\_prog}, \texttt{flag\_bonus}) chỉ kích hoạt khi \texttt{eval\_mode=False}. Tổng ngân sách hai pha của \texttt{7-1} là $9.99\text{M} \le 10\text{M}$ bước.}
+  \caption{\textbf{Cấu hình siêu tham số cuối cùng của các màn nộp điểm và thí nghiệm đối chứng.} Toàn bộ tham số mẹo (\texttt{no\_prog}, \texttt{flag\_bonus}) bị vô hiệu hóa hoàn toàn khi chạy giao thức chấm \texttt{evaluate.py} (\texttt{eval\_mode=True}).}
   \label{tab:configs}
   \footnotesize
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    \textbf{Nhánh chạy} & \textbf{Màn} & \textbf{Khởi tạo} & $N \times T$ & $\gamma$ & \textbf{Ngân sách} & \textbf{Siêu tham số / Mẹo riêng} \\
+    \textbf{Nhánh chạy} & \textbf{Màn} & \textbf{Khởi tạo} & $N \times T$ & $\gamma$ & \textbf{Ngân sách} & \textbf{Thiết lập riêng (\texttt{train})} \\
     \midrule
-    \texttt{1-1\_seed1} (Chính thức)   & 1-1 & Từ đầu & $8 \times 512$ & 0.90 & 4.00M & \texttt{no\_prog}=180, \texttt{flag\_bonus}=+5.0 \\
-    \texttt{4-1\_seed1} (Thưởng DS)    & 4-1 & Transfer từ \texttt{1-1} & $16 \times 256$ & 0.95 & 6.00M & \texttt{no\_prog}=180, \texttt{flag\_bonus}=+6.0 \\
-    \texttt{7-1\_seed1} (Pha 1)        & 7-1 & Transfer từ \texttt{1-1} & $16 \times 256$ & 0.95 & 8.00M & \texttt{no\_prog}=200, \texttt{flag\_bonus}=+8.0, $c_2$=0.01 \\
-    \texttt{7-1\_stage2\_finetune} (Pha 2) & 7-1 & Từ \texttt{7-1} Pha 1 (8M) & $8 \times 512$ & 0.95 & 1.99M & $\text{lr}=6\times 10^{-5}$, $c_2=0.002$, $\text{kl}=0.015$ \\
-    \texttt{ablation/gamma090} (s1, s2) & 1-1 & Từ đầu & $8 \times 512$ & 0.90 & 3.00M & Giống \texttt{1-1\_seed1} (ngân sách 3M) \\
-    \texttt{ablation/gamma099} (s1, s2) & 1-1 & Từ đầu & $8 \times 512$ & 0.99 & 3.00M & Chỉ đổi $\gamma = 0.99$ (ngân sách 3M) \\
+    \texttt{1-1\_seed1} (Bắt buộc)      & 1-1 & Từ đầu & $8 \times 512$ & 0.90 & 4.00M & \texttt{no\_prog}=180, \texttt{flag\_bonus}=+5.0, $c_2$=0.01 \\
+    \texttt{4-1\_seed1} (Thưởng DS)     & 4-1 & Transfer từ \texttt{1-1} & $16 \times 256$ & 0.95 & 6.00M & \texttt{no\_prog}=180, \texttt{flag\_bonus}=+6.0, $c_2$=0.01 \\
+    \texttt{7-1\_seed1} (Pha 1)         & 7-1 & Transfer từ \texttt{1-1} & $16 \times 256$ & 0.95 & 8.00M & \texttt{no\_prog}=200, \texttt{flag\_bonus}=+8.0, $c_2$=0.01 \\
+    \texttt{7-1\_stage2\_finetune} (Pha 2) & 7-1 & Từ \texttt{7-1} Pha 1 (8M) & $8 \times 512$ & 0.95 & 1.99M & $\text{lr}=6\times 10^{-5}$, $c_2=0.002$, $\text{target\_kl}=0.015$ \\
+    \texttt{ablation/gamma090} (s1, s2) & 1-1 & Từ đầu & $8 \times 512$ & 0.90 & 3.00M & Giống \texttt{1-1\_seed1} (cắt ngân sách 3.00M) \\
+    \texttt{ablation/gamma099} (s1, s2) & 1-1 & Từ đầu & $8 \times 512$ & 0.99 & 3.00M & Chỉ thay đổi duy nhất $\gamma = 0.99$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
+\subsection{Hiệu năng Tính toán và Kết quả Giao thức Đánh giá Chuẩn}
+Bảng~\ref{tab:results} báo cáo thông số phần cứng, tốc độ thu mẫu--cập nhật (SPS), thời gian chạy thực tế và kết quả chấm chuẩn (\texttt{--episodes 20 --seed 2026}). Dữ liệu thực nghiệm làm nổi bật hai quy luật cấu trúc quan trọng. Thứ nhất, về hiệu năng phần cứng, đối chiếu cặp cấu hình đồng nhất \texttt{gamma099\_seed1} (CPU thuần: $82.5\text{ SPS}$, $10.10\text{ giờ}$) và \texttt{gamma099\_seed2} (kèm GPU Tesla T4: $124.5\text{ SPS}$, $6.70\text{ giờ}$) cho thấy GPU chỉ mang lại mức tăng tốc khiêm tốn $\mathbf{1.51\times}$, khẳng định giả lập NES trên CPU mới là nút cổ chai chính; ngược lại, mở rộng độ song song tiến trình lên $N = 16$ môi trường trên Colab đẩy thông lượng lên $\mathbf{217.7\text{--}305.2\text{ SPS}}$, hoàn tất $6\text{M}$ bước màn \texttt{4-1} chỉ trong $5.46\text{ giờ}$. Thứ hai, xuất hiện \emph{hiệu ứng cộng hưởng rõ rệt} giữa học chuyển giao và điều tiết tham số theo màn: màn \texttt{4-1} dù dài hơn \texttt{1-1} ($x_{\text{cờ}} = 3{,}593$ so với $3{,}161$) nhưng nhờ kế thừa bộ lọc tích chập từ \texttt{1-1} đã cán mốc \texttt{flag\_rate} $0.80$ chỉ sau $\mathbf{0.52\text{M}}$ bước (nhanh hơn $31\%$ so với $0.75\text{M}$ của \texttt{1-1}) và đạt điểm tối đa $\mathbf{1.00}$ ($20/20$). Trên màn khó \texttt{7-1}, chỉ thêm bước huấn luyện ở Pha 1 ($8\text{M}$ bước) vẫn bị chững ở $0.70$ dưới ngưỡng đạt, nhưng khi kết hợp thêm Pha 2 nén entropy ($+1.51\text{M}$ bước tại checkpoint nộp), tỉ lệ chạm cờ chuẩn bật tăng thêm $+10$ điểm phần trăm lên $\mathbf{0.80}$ ($16/20$), đưa cả ba màn vượt chuẩn chấm điểm.
+
 \begin{table}[!htbp]
   \centering
-  \caption{\textbf{Phần cứng, tốc độ huấn luyện (SPS), thời gian chạy và kết quả đánh giá chuẩn (\texttt{--episodes 20 --seed 2026}).} Giá trị \textbf{in đậm} biểu thị mức tốt nhất, \underline{gạch chân} biểu thị mức tốt thứ hai trong từng nhóm màn. Cột ``Đạt 0.8 lúc'' ghi bước đầu tiên mà tỉ lệ chạm cờ huấn luyện trượt 100 lượt đạt $0.80$.}
+  \caption{\textbf{Phần cứng, tốc độ huấn luyện (SPS), thời gian chạy và kết quả đánh giá chuẩn (\texttt{--episodes 20 --seed 2026}).} Giá trị \textbf{in đậm} là tốt nhất, \underline{gạch chân} là tốt thứ hai trong từng nhóm thí nghiệm; cột ``Đạt 0.8'' ghi mốc bước đầu tiên \texttt{flag\_rate} trượt 100 lượt đạt $0.80$.}
   \label{tab:results}
   \footnotesize
   \begin{tabular}{@{}llrrrrrr@{}}
     \toprule
     \textbf{Nhánh chạy} & \textbf{Phần cứng} & \textbf{Bước thực tế} & \textbf{SPS ($\uparrow$)} & \textbf{Giờ ($\downarrow$)} & \textbf{Đạt 0.8 ($\downarrow$)} & \textbf{Flag ($\uparrow$)} & \textbf{Mean $x$ ($\uparrow$)} \\
     \midrule
-    \texttt{1-1\_seed1} (Nộp)      & Kaggle (2/4 vCPU, T4) & 4,001,792 & 128.0 & 8.68 & \underline{0.75M} & \textbf{1.00} & \textbf{3,161.0} \\
-    \texttt{4-1\_seed1} (Nộp)      & Colab ($N=16$) & 6,000,640 & \textbf{305.2} & \textbf{5.46} & \textbf{0.52M} & \textbf{1.00} & \textbf{3,593.0} \\
-    \texttt{7-1\_seed1} (Pha 1)    & Colab ($N=16$) & 8,003,584 & \underline{217.7} & 10.21 & 4.74M & \underline{0.70} & \underline{2,483.5} \\
-    \texttt{7-1\_stage2} (Nộp)$^\dagger$ & Colab ($N=8$) & 1,990,656 & 183.1 & 3.02 & Ngay đầu & \textbf{0.80} & \textbf{2,486.9} \\
+    \texttt{1-1\_seed1} (Nộp)         & Kaggle (2/4 vCPU, T4) & 4,001,792 & 128.0 & 8.68 & \underline{0.75M} & \textbf{1.00} & \textbf{3,161.0} \\
+    \texttt{4-1\_seed1} (Nộp)         & Colab ($N=16$) & 6,000,640 & \textbf{305.2} & \textbf{5.46} & \textbf{0.52M} & \textbf{1.00} & \textbf{3,593.0} \\
+    \texttt{7-1\_seed1} (Pha 1)       & Colab ($N=16$) & 8,003,584 & \underline{217.7} & 10.21 & 4.74M & \underline{0.70} & \underline{2,483.5} \\
+    \texttt{7-1\_stage2} (Nộp)$^\dagger$ & Colab ($N=8$) & 1,990,656 & 183.1 & 3.02 & Duy trì $>0.8$ & \textbf{0.80} & \textbf{2,486.9} \\
     \midrule
-    \texttt{gamma090\_seed1}       & Kaggle (2/4 vCPU, T4) & 3,002,368 & 118.0 & 7.07 & \textbf{0.71M} & \textbf{1.00} & \textbf{3,161.0} \\
-    \texttt{gamma090\_seed2}       & Kaggle (2/4 vCPU, T4) & 3,002,368 & 129.9 & 6.42 & \underline{0.84M} & \underline{0.95} & \underline{3,086.0} \\
-    \texttt{gamma099\_seed1}       & Kaggle (2/4 vCPU, CPU) & 3,002,368 & 82.5 & 10.10 & 1.21M & \textbf{1.00} & \textbf{3,161.0} \\
-    \texttt{gamma099\_seed2}       & Kaggle (2/4 vCPU, T4) & 3,002,368 & 124.5 & 6.70 & 1.05M & \textbf{1.00} & \textbf{3,161.0} \\
+    \texttt{gamma090\_seed1}          & Kaggle (2/4 vCPU, T4) & 3,002,368 & 118.0 & 7.07 & \textbf{0.71M} & \textbf{1.00} & \textbf{3,161.0} \\
+    \texttt{gamma090\_seed2}          & Kaggle (2/4 vCPU, T4) & 3,002,368 & 129.9 & 6.42 & \underline{0.84M} & \underline{0.95} & \underline{3,086.0} \\
+    \texttt{gamma099\_seed1}          & Kaggle (2/4 vCPU, CPU) & 3,002,368 & 82.5 & 10.10 & 1.21M & \textbf{1.00} & \textbf{3,161.0} \\
+    \texttt{gamma099\_seed2}          & Kaggle (2/4 vCPU, T4) & 3,002,368 & 124.5 & 6.70 & 1.05M & \textbf{1.00} & \textbf{3,161.0} \\
     \bottomrule
   \end{tabular}\\[2pt]
   {\scriptsize\raggedright $^\dagger$ Checkpoint nộp \texttt{step\_001503232.pt} có tổng bước tích lũy hai pha $9{,}506{,}816 \le 10\text{M}$, đạt \texttt{evals.csv} $= 1.00$ và trung bình 5 seed độc lập $0.860 \pm 0.058$.}
 \end{table}
 
-\noindent\textbf{Phân tích hiệu năng tính toán và chiến lược thiết kế.} Đối chiếu trực tiếp hai lần chạy cùng cấu hình \texttt{gamma099\_seed1} (Kaggle CPU thuần: $82.5\text{ SPS}$, $10.10\text{ giờ}$) và \texttt{gamma099\_seed2} (Kaggle GPU Tesla T4: $124.5\text{ SPS}$, $6.70\text{ giờ}$) cho thấy GPU chỉ tăng tốc khoảng $\mathbf{1.51\times}$ vì phần lớn thời gian nằm ở giả lập CPU của trình biên dịch NES; ngược lại, mở rộng song song lên $N = 16$ môi trường trên Colab nâng tốc độ lên $\mathbf{217.7\text{--}305.2\text{ SPS}}$, rút ngắn $6\text{M}$ bước màn \texttt{4-1} xuống còn $5.46\text{ giờ}$. Về thiết kế theo từng màn, học chuyển giao từ checkpoint \texttt{1-1} tốt nhất (\texttt{step\_004001792.pt}) kết hợp $\gamma = 0.95$ tạo lợi thế rõ rệt: màn \texttt{4-1} ($x_{\text{cờ}} = 3{,}593$, có Lakitu thả Spinies) vượt mốc $0.80$ chỉ sau $0.52\text{M}$ bước và đạt $20/20$ tuyệt đối, trong khi màn khó \texttt{7-1} tận dụng kỹ năng nền tảng để thích nghi với Bullet Bill và Hammer Bros trước khi bước vào pha tinh chỉnh entropy.
-
 % ==================== MỤC 3 ====================
-\section{Đường cong học và Chẩn đoán thực nghiệm (RQ3)}
+\section{Đường cong Học và Kiểm chứng Giả thuyết Cơ chế (RQ2)}
 
-Hình~\ref{fig:curves11}, \ref{fig:curves41} và \ref{fig:curves71} trình bày đủ 6 chỉ số chẩn đoán bắt buộc theo số bước tác tử (đường mờ biểu diễn giá trị gốc mỗi vòng cập nhật, đường đậm là trung bình trượt EMA $\alpha = 0.15$).
+Để kiểm chứng động học hội tụ bên trong hộp đen huấn luyện, các Hình~\ref{fig:curves11}, \ref{fig:curves41} và \ref{fig:curves71} theo dõi đồng thời 6 đại lượng chẩn đoán bắt buộc theo số bước tác tử (nét mờ là giá trị thô mỗi chu kỳ cập nhật, nét đậm là trung bình trượt mũ EMA với $\alpha = 0.15$).
 
-\begin{figure}[!htbp]
+\subsection{Động học Hội tụ từ Đầu trên \texttt{1-1} và Hiệu ứng Chuyển giao trên \texttt{4-1}}
+
+\begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig3_curves_1-1.pdf}
-  \caption{\textbf{6 đường cong học PPO trên màn bắt buộc \texttt{1-1} (4M bước từ đầu, $\gamma = 0.90$).} Tác tử vượt mốc \texttt{flag\_rate} $0.80$ tại $0.75\text{M}$ bước và khóa ổn định ở $0.96\text{--}1.00$; entropy giảm mượt từ $1.94 \to 0.58$ không sụp đổ; $\mathrm{approx\_kl}$ trung bình $0.0063$ và $\mathrm{clipfrac}$ trung bình $6.8\%$ tiến dần về $0$ theo lịch giảm tốc độ học.}
+  \caption{\textbf{Sáu đường cong học PPO trên màn bắt buộc \texttt{1-1} ($4\text{M}$ bước từ đầu, $\gamma = 0.90$).} Tác tử vượt ngưỡng \texttt{flag\_rate} $0.80$ tại $0.75\text{M}$ bước và duy trì ổn định ở $0.96\text{--}1.00$; entropy giảm mượt từ $1.94 \to 0.58$ không sụp đổ sớm; $\mathrm{approx\_kl}$ trung bình $0.0063$ và $\mathrm{clipfrac}$ trung bình $6.8\%$ hội tụ dần về $0$ theo lịch giảm tốc độ học.}
   \label{fig:curves11}
 \end{figure}
 
-\begin{figure}[!htbp]
+Trên màn \texttt{1-1} (Hình~\ref{fig:curves11}), khởi tạo trực giao $\text{gain}=0.01$ định vị entropy khởi điểm đúng giá trị lý thuyết $\mathrm{ln}\,7 \approx 1.946$, thúc đẩy khám phá rộng trong $0.5\text{M}$ bước đầu để phát hiện tổ hợp nhảy chạy vượt ống cống cao trước khi thu hẹp đều đặn về $0.58$. Trong suốt quá trình học, $\mathrm{clipfrac}$ vận hành trong dải lành mạnh $5\text{--}11\%$ và $\mathrm{approx\_kl}$ giữ dưới ngưỡng $0.02$, chứng tỏ bước cập nhật vùng tin cậy luôn nằm trong miền xấp xỉ hợp lệ.
+
+\begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig4_curves_4-1.pdf}
-  \caption{\textbf{6 đường cong học PPO trên màn thưởng \texttt{4-1} (6M bước, học chuyển giao từ \texttt{1-1}, $\gamma = 0.95$).} Hiệu ứng chuyển giao hiện rõ ở entropy khởi điểm $0.66$ (thay vì $1.94$), giúp $x_{\text{pos}}$ vọt lên $>3{,}400$ và \texttt{flag\_rate} vượt $0.80$ ngay từ $0.52\text{M}$ bước, đạt $1.00$ tuyệt đối ($x = 3{,}593$) trong $2\text{M}$ bước cuối với entropy hội tụ gọn về $0.41$.}
+  \caption{\textbf{Sáu đường cong học PPO trên màn thưởng \texttt{4-1} ($6\text{M}$ bước, học chuyển giao từ \texttt{1-1}, $\gamma = 0.95$).} Trọng số chuyển giao đưa entropy khởi điểm về $0.66$ (thay vì $1.94$), giúp $x_{\text{pos}}$ vượt $3{,}400$ và \texttt{flag\_rate} cán mốc $0.80$ ngay tại $0.52\text{M}$ bước, duy trì mức $1.00$ ($x = 3{,}593$) trong $2\text{M}$ bước cuối với entropy hội tụ gọn về $0.41$.}
   \label{fig:curves41}
 \end{figure}
 
-\noindent\textbf{Chẩn đoán màn \texttt{1-1} và \texttt{4-1} (Hình~\ref{fig:curves11}--\ref{fig:curves41}).} Trên \texttt{1-1}, khởi tạo trực giao $\text{gain}=0.01$ tạo entropy khởi đầu đúng lý thuyết $1.94$, kích thích khám phá mạnh trong $0.5\text{M}$ bước đầu rồi giảm đều về $0.58$ khi hình thành quỹ đạo vượt chướng ngại vật (không có hiện tượng \emph{entropy collapse}). Tỉ lệ cắt $\mathrm{clipfrac}$ nằm gọn trong vùng khỏe mạnh $5\text{--}11\%$ và $\mathrm{approx\_kl}$ giữ dưới ngưỡng an toàn $0.02$ (trung bình $0.0063$), xác nhận vùng tin cậy PPO vận hành ổn định. Sang màn \texttt{4-1}, học chuyển giao kế thừa trực tiếp bộ lọc CNN nhận diện ống cống và động tác nhảy đà từ \texttt{1-1} nên entropy khởi đầu ngay tại $0.66$; dù $\mathrm{approx\_kl}$ đầu kỳ cao hơn nhẹ ($\approx 0.015$, $\mathrm{clipfrac} \approx 15\%$) trong giai đoạn thích nghi với Lakitu, chính sách hội tụ nhanh hơn $30\%$ so với \texttt{1-1} và đạt $20/20$ lượt chuẩn đồng nhất ở đúng $305$ bước/lượt.
+Khi chuyển sang màn thưởng \texttt{4-1} (Hình~\ref{fig:curves41}), cơ chế \texttt{init\_ckpt} tái sử dụng trực tiếp các bộ lọc cạnh ống cống, hố nhảy và phản xạ chạy đà đã học từ \texttt{1-1}, thể hiện rõ qua entropy bước $0$ bắt đầu ngay ở $0.66$. Trong khoảng $0\text{--}0.8\text{M}$ bước đầu, $\mathrm{approx\_kl}$ ($\approx 0.015$) và $\mathrm{clipfrac}$ ($\approx 15\%$) dâng cao hơn so với \texttt{1-1} khi đầu Actor--Critic điều chỉnh chính sách để né Lakitu và Spinies mới xuất hiện, sau đó nhanh chóng hạ nhiệt và khóa chặt quỹ đạo về đích ổn định ở $305$ bước/lượt trên toàn bộ $20/20$ lượt chấm chuẩn.
+\FloatBarrier
 
-\begin{figure}[!htbp]
+\subsection{Kiểm chứng Cơ chế Phình ngược Entropy và Tinh chỉnh Hai pha trên \texttt{7-1}}
+
+\begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig5_curves_7-1.pdf}
-  \caption{\textbf{6 đường cong học PPO liên tục hai pha trên màn ngoài danh sách \texttt{7-1} (0--8M Pha 1 + 8--9.99M Pha 2).} Đường nét đứt tại $8.0\text{M}$ đánh dấu thời điểm giảm $\text{lr} \to 6\times 10^{-5}$ và $c_2: 0.01 \to 0.002$: entropy đang phình ngược ($0.57 \to 0.75$) lập tức tụt dứt khoát xuống $0.52$, kéo \texttt{flag\_rate} huấn luyện bứt phá từ $\sim 0.82$ lên $0.89\text{--}0.92$ trong khi $\mathrm{approx\_kl}$ chỉ bật nhẹ ở mức rất an toàn ($\approx 0.004$).}
+  \caption{\textbf{Sáu đường cong học liên tục hai pha trên màn ngoài danh sách \texttt{7-1} ($0\text{--}8\text{M}$ Pha 1 + $8\text{--}9.99\text{M}$ Pha 2).} Vạch đứt dọc tại $8.0\text{M}$ đánh dấu thời điểm hạ $\text{lr} \to 6\times 10^{-5}$ và giảm $c_2: 0.01 \to 0.002$: đường entropy đang phình ngược ($0.570 \to 0.753$) lập tức giảm dứt khoát xuống $0.517$, kéo \texttt{flag\_rate} huấn luyện tăng từ $\sim 0.82$ lên $0.89\text{--}0.92$ trong khi $\mathrm{approx\_kl}$ chỉ nhích nhẹ ở mức an toàn ($\approx 0.004$).}
   \label{fig:curves71}
 \end{figure}
 
-\noindent\textbf{Xác minh giả thuyết cơ chế trên màn \texttt{7-1} (RQ3 --- Hình~\ref{fig:curves71}).} Khác với \texttt{1-1} và \texttt{4-1}, màn \texttt{7-1} chứa chuỗi chướng ngại vật động (Bullet Bill và Hammer Bros) khiến đường cong tiến triển chậm hơn (cán mốc $0.80$ trên tập huấn luyện ở $4.74\text{M}$ bước). Đáng chú ý, từ $5.54\text{M}$ đến $8.0\text{M}$ ở Pha 1, khi lịch giảm tuyến tính đẩy $\text{lr}$ xuống dưới $5\times 10^{-5}$ ($\mathrm{approx\_kl} \to 0.0006$, $\mathrm{clipfrac} \to 0.47\%$), thành phần $-0.01 H(\pi_{\boldsymbol{\theta}})$ chiếm ưu thế tương đối và kéo \emph{entropy tăng ngược từ $0.570$ lên $0.753$}. Quan sát trực tiếp tại ranh giới $8.0\text{M}$ xác nhận trọn vẹn giả thuyết chẩn đoán: ngay khi Pha 2 giảm $c_2$ xuống $0.002$ kèm khóa $\text{target\_kl} = 0.015$, entropy giảm thẳng đứng từ $0.76 \to 0.52$, $\mathrm{approx\_kl}$ và $\mathrm{clipfrac}$ tái kích hoạt nhẹ ($0.004$ và $4.5\%$) rồi suy giảm mượt về $0$, đẩy \texttt{ep\_return} lên $97.9$, $x_{\text{pos}}$ lên $2{,}688$ và \texttt{flag\_rate} huấn luyện lên $0.89\text{--}0.92$.
+Hình~\ref{fig:curves71} cung cấp bằng chứng định lượng trực tiếp cho RQ2. Do màn \texttt{7-1} đòi hỏi chuỗi căn nhịp nhảy liên hoàn qua mật độ đạn Bullet Bill dày và tháp Hammer Bros hai tầng, tốc độ tiến triển ở Pha 1 chậm hơn hẳn (đạt mốc $0.80$ trên tập huấn luyện tại $4.74\text{M}$ bước). Điểm bất thường cốt lõi xuất hiện trong giai đoạn $5.54\text{M} \to 8.0\text{M}$: khi lịch giảm tuyến tính kéo tốc độ học xuống dưới $5\times 10^{-5}$, độ dịch chuyển chính sách gần như đóng băng ($\mathrm{approx\_kl} \to 0.0006$, $\mathrm{clipfrac} \to 0.47\%$), khiến lực kéo làm phẳng phân phối của số hạng $-0.01\,H(\pi_{\boldsymbol{\theta}})$ lấn át tín hiệu lợi thế có phương sai cao từ kẻ địch ngẫu nhiên, đẩy \emph{entropy phình ngược từ đáy $0.570$ lên $0.753$}. Ngay tại mốc $8.0\text{M}$ khi Pha 2 hạ $c_2$ xuống $0.002$ kèm ngưỡng bảo vệ $\text{target\_kl} = 0.015$, đồ thị ghi nhận bước chuyển pha tức thì: entropy nén thẳng xuống $0.517$, $\mathrm{approx\_kl}$ và $\mathrm{clipfrac}$ tái kích hoạt có kiểm soát ($0.004$ và $4.5\%$) rồi tắt dần mượt mà, nâng đồng thời \texttt{ep\_return} lên $97.9$, $x_{\text{pos}}$ trung bình lên $2{,}688$ và \texttt{flag\_rate} trượt lên $0.89\text{--}0.92$.
 
 % ==================== MỤC 4 ====================
-\section{Thí nghiệm so sánh --- Ablation Study (RQ2: $\gamma = 0.90$ vs. $\gamma = 0.99$)}
+\section{Thí nghiệm So sánh: Độ nhạy Hệ số Chiết khấu $\gamma$ (RQ3 --- Ablation Study)}
 
-\noindent\textbf{Giả thuyết và kiểm soát biến.} Trong GAE ($\lambda = 0.95$), hệ số chiết khấu $\gamma$ xác định tầm nhìn hiệu dụng $H_{\text{eff}} \approx (1 - \gamma)^{-1}$. Chúng tôi đặt giả thuyết rằng trên màn \texttt{1-1} giàu thưởng dày đặc theo trục $x$, $\gamma = 0.90$ ($H_{\text{eff}} \approx 10$ bước $\approx 0.67\text{ s}$) tạo mục tiêu Critic ít phương sai nên \emph{hội tụ nhanh hơn rõ rệt trong giai đoạn đầu}; ngược lại, $\gamma = 0.99$ ($H_{\text{eff}} \approx 100$ bước $\approx 6.7\text{ s}$) học chậm hơn ban đầu nhưng \emph{ổn định hơn ở giai đoạn cuối} nhờ đánh giá chuỗi hành động dài hạn. Để đảm bảo so sánh công bằng tuyệt đối, chúng tôi giữ nguyên $100\%$ mã nguồn, cấu hình \texttt{configs/1-1.yaml}, ngân sách $3\text{M}$ bước và chỉ thay đổi duy nhất \texttt{algo.gamma}, chạy trên $2$ seed độc lập (\texttt{seed=1, 2}) cho mỗi cấu hình.
+\noindent\textbf{Giả thuyết và kiểm soát biến thực nghiệm.} Trong bộ ước lượng GAE ($\lambda = 0.95$), hệ số chiết khấu $\gamma$ quy định độ dài tầm nhìn hiệu dụng $H_{\text{eff}} \approx (1 - \gamma)^{-1}$. Chúng tôi đặt giả thuyết rằng trên màn \texttt{1-1} nơi phần thưởng tiến độ $r_x$ xuất hiện dày đặc ở từng bước di chuyển, $\gamma = 0.90$ ($H_{\text{eff}} \approx 10$ bước tác tử $\approx 0.67\text{ s}$) giữ phương sai mục tiêu hồi quy $R_t$ nhỏ nên \emph{tăng tốc hội tụ rõ rệt ở giai đoạn đầu}; trái lại, $\gamma = 0.99$ ($H_{\text{eff}} \approx 100$ bước $\approx 6.7\text{ s}$) chịu phương sai tích lũy lớn lúc khởi đầu nhưng \emph{đạt độ ổn định cuối kỳ cao hơn} nhờ định giá xuyên qua các cụm chướng ngại vật rộng. Để đảm bảo phép so sánh công bằng, chúng tôi cố định toàn bộ mã nguồn, cấu hình \texttt{configs/1-1.yaml}, ngân sách $3.00\text{M}$ bước và chỉ biến thiên duy nhất \texttt{algo.gamma} $\in \{0.90, 0.99\}$ trên $n = 2$ seed độc lập (\texttt{seed=1, 2}) cho mỗi nhánh.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/fig6_ablation_gamma.pdf}
-  \caption{\textbf{Thí nghiệm đối chứng $\gamma = 0.90$ so với $\gamma = 0.99$ trên màn \texttt{1-1} (3M bước, trung bình $\pm$ độ lệch chuẩn qua 2 seed).} Cấu hình $\gamma = 0.90$ (xanh, chấm tròn) vượt mốc \texttt{flag\_rate} $0.80$ sớm hơn $\approx 31\%$ ($0.78\text{M}$ vs. $1.13\text{M}$) với dải biến thiên liên seed hẹp hơn; từ $1.7\text{M}$ bước trở đi, $\gamma = 0.99$ (cam, ô vuông) bắt kịp hoàn toàn và đạt độ ổn định cuối kỳ cao nhất.}
+  \caption{\textbf{Đối chứng $\gamma = 0.90$ và $\gamma = 0.99$ trên màn \texttt{1-1} ($3\text{M}$ bước, trung bình $\pm$ độ lệch chuẩn qua $n=2$ seed).} Nhánh $\gamma = 0.90$ (xanh, chấm tròn) cán mốc \texttt{flag\_rate} $0.80$ sớm hơn $\approx 31\%$ ($0.78\text{M}$ so với $1.13\text{M}$) với dải bất định liên seed hẹp hơn; từ $1.7\text{M}$ bước trở đi, $\gamma = 0.99$ (cam, ô vuông) bắt kịp hoàn toàn và duy trì đường trần ổn định nhất ở cuối kỳ.}
   \label{fig:ablation}
 \end{figure}
 
 \begin{table}[!htbp]
   \centering
-  \caption{\textbf{Tổng hợp định lượng thí nghiệm Ablation trên màn \texttt{1-1} (3M bước, trung bình $\pm$ độ lệch chuẩn trên 2 seed).} Kết quả cho thấy sự đánh đổi rõ rệt giữa tốc độ học đầu kỳ ($\gamma = 0.90$) và độ ổn định hàm giá trị cuối kỳ ($\gamma = 0.99$).}
+  \caption{\textbf{Tổng hợp định lượng thí nghiệm Ablation trên màn \texttt{1-1} ($3\text{M}$ bước, trung bình $\pm$ độ lệch chuẩn qua 2 seed).} Số liệu lượng hóa sự đánh đổi giữa tốc độ bứt phá đầu kỳ ($\gamma = 0.90$) và độ chính xác hàm giá trị cuối kỳ ($\gamma = 0.99$).}
   \label{tab:ablation}
   \footnotesize
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
     \textbf{Cấu hình ($n=2$ seed)} & \textbf{Flag @ 0.5M ($\uparrow$)} & \textbf{Flag @ 1.0M ($\uparrow$)} & \textbf{Bước đạt 0.8 ($\downarrow$)} & \textbf{$\mathcal{L}^{\text{VF}}$ cuối ($\downarrow$)} & \textbf{Eval s1 / s2} & \textbf{Mean Eval ($\uparrow$)} \\
     \midrule
-    $\gamma = 0.90$ (mặc định) & $\mathbf{0.39 \pm 0.04}$ & $\mathbf{0.88 \pm 0.01}$ & $\mathbf{0.78\text{M}}$ (0.71 / 0.84) & 0.054 & 1.00 / 0.95 & 0.975 \\
-    $\gamma = 0.99$ (tầm nhìn xa) & $0.16 \pm 0.13$ & $0.71 \pm 0.02$ & $1.13\text{M}$ (1.21 / 1.05) & \textbf{0.002} & \textbf{1.00 / 1.00} & \textbf{1.000} \\
+    $\gamma = 0.90$ ($H_{\text{eff}} \approx 10$) & $\mathbf{0.39 \pm 0.04}$ & $\mathbf{0.88 \pm 0.01}$ & $\mathbf{0.78\text{M}}$ (0.71 / 0.84) & 0.054 & 1.00 / 0.95 & 0.975 \\
+    $\gamma = 0.99$ ($H_{\text{eff}} \approx 100$) & $0.16 \pm 0.13$ & $0.71 \pm 0.02$ & $1.13\text{M}$ (1.21 / 1.05) & \textbf{0.002} & \textbf{1.00 / 1.00} & \textbf{1.000} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\noindent\textbf{Kết luận và đánh đổi mạnh/yếu.} Dữ liệu tại Hình~\ref{fig:ablation} và Bảng~\ref{tab:ablation} xác nhận hoàn toàn giả thuyết hai pha. Trong $1\text{M}$ bước đầu, $\gamma = 0.90$ đạt \texttt{flag\_rate} tại $0.5\text{M}$ cao gấp $2.4\times$ ($0.39$ vs. $0.16$) và cán mốc $0.80$ sớm hơn trung bình $350\text{k}$ bước ($\approx 31\%$), đồng thời ít nhạy cảm với seed khởi tạo hơn. Tuy nhiên, ở cuối $3\text{M}$ bước, tầm nhìn ngắn của $\gamma = 0.90$ vẫn để lọt $1/20$ lượt hỏng tại $x = 1{,}660$ trên \texttt{seed=2}, trong khi $\gamma = 0.99$ đạt tuyệt đối $20/20$ trên cả hai seed với $\mathcal{L}^{\text{VF}}$ giảm sâu về $0.002$. Từ đánh đổi này, nhóm chọn điểm trung dung $\mathbf{\gamma = 0.95}$ cho các màn dài và nhiều kẻ địch rơi/bắn từ xa (\texttt{4-1}, \texttt{7-1}), vừa giữ tốc độ thích nghi nhanh vừa bảo toàn khả năng né tránh dài hạn.
+\noindent\textbf{Kết luận và hệ quả thiết kế.} Hình~\ref{fig:ablation} và Bảng~\ref{tab:ablation} xác nhận trọn vẹn giả thuyết hai pha. Trong $1\text{M}$ bước đầu, $\gamma = 0.90$ đạt tỉ lệ chạm cờ tại $0.5\text{M}$ cao gấp $2.4\times$ ($0.39$ so với $0.16$) và rút ngắn thời gian đạt chuẩn $0.80$ khoảng $350\text{k}$ bước ($\approx 31\%$), đồng thời giảm hơn ba lần độ lệch chuẩn liên seed ở giai đoạn sớm. Tuy nhiên, ở mốc $3\text{M}$ bước, tầm nhìn ngắn $0.67\text{ s}$ của $\gamma = 0.90$ vẫn để lọt $1/20$ lượt rơi hố tại $x = 1{,}660$ trên \texttt{seed=2}, trong khi $\gamma = 0.99$ đạt $20/20$ trên cả hai seed với sai số bình phương Critic $\mathcal{L}^{\text{VF}}$ giảm sâu xuống $0.002$. Từ thực chứng này, nhóm chọn điểm cân bằng trung dung $\mathbf{\gamma = 0.95}$ ($H_{\text{eff}} \approx 20$ bước $\approx 1.33\text{ s}$) cho các màn dài có kẻ địch tấn công tầm xa (\texttt{4-1}, \texttt{7-1}), dung hòa tốc độ thích nghi với khả năng quy hoạch né đạn nhiều bước.
 
+\FloatBarrier
 % ==================== MỤC 5 ====================
-\section{Phân tích thất bại và Giới hạn của phương pháp (RQ4)}
+\section{Phân tích Trường hợp Thất bại và Giới hạn của Phương pháp (RQ4)}
 
-Để xác định chính xác nguyên nhân thất bại theo cấu trúc địa hình, Hình~\ref{fig:failures} tổng hợp phân bố tọa độ $x_{\text{pos}}$ cuối lượt từ các mốc đánh giá định kỳ (\texttt{evals.csv}) và đánh giá chuẩn (\texttt{ket-qua-*.json}) trên màn \texttt{1-1} ($N=60$) và \texttt{7-1} ($N=120$).
+\subsection{Phân bố Tọa độ Thất bại theo Địa hình và Hiệu quả Khắc phục}
+Nhằm tách bạch rạch ròi các thất bại xuất hiện trong quá trình học với hành vi thực tế của mô hình nộp điểm, Hình~\ref{fig:failures} đặt song song phân bố tọa độ $x_{\text{pos}}$ cuối lượt trước và sau khi hội tụ/tinh chỉnh trên màn \texttt{1-1} và màn \texttt{7-1}, kết hợp kiểm chứng đa seed trên $100$ lượt độc lập tại Bảng~\ref{tab:stage2}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!ht]
   \centering
   \includegraphics[width=\linewidth]{figures/fig7_failures.pdf}
-  \caption{\textbf{Phân bố tọa độ $x_{\text{pos}}$ cuối lượt kèm chú thích chướng ngại vật (histogram + strip-plot).} \textbf{(a)} Trên \texttt{1-1}, toàn bộ $7$ lượt hỏng trong quá trình học tập trung tại ống cống cao ($x\approx 898$), hố giữa ($1{,}790$) và bậc thang cuối ($2{,}475$); đến 4M bước toàn bộ đã được giải quyết (20/20 chạm cờ chuẩn). \textbf{(b)} Trên \texttt{7-1}, điểm chết hội tụ vào cụm đạn đầu ($867$), bệ pháo ($1{,}388$) và Hammer Bros ($2{,}180$), trong đó Pha 2 đã xóa sạch thất bại tại bệ pháo và Hammer Bros trên tập chấm chuẩn.}
+  \caption{\textbf{Phân bố tọa độ $x_{\text{pos}}$ cuối lượt tách bạch theo giai đoạn kèm mốc chướng ngại vật (histogram ghép + strip-plot hai rãnh).} \textbf{(a)} Trên \texttt{1-1}, toàn bộ $7/40$ lượt hỏng ở các mốc đánh giá định kỳ lúc đang học (vàng cam, dấu $\times$) tập trung tại ống cống cao ($898$), hố giữa ($1{,}790$) và bậc thang cuối ($2{,}475$), trong khi checkpoint nộp đạt $\mathbf{100\%}$ ($20/20$ tại $x=3{,}161$, xanh đậm). \textbf{(b)} Trên \texttt{7-1} (\texttt{--seed 2026}), Pha 2 (xanh đậm) xóa bỏ toàn bộ cụm chết tại bệ pháo ($1{,}388$) và Hammer Bros ($2{,}180$) của Pha 1 (cam đỏ), nâng tỉ lệ chạm cờ từ $70\%$ lên $\mathbf{80\%}$.}
   \label{fig:failures}
 \end{figure}
 
-\begin{table}[!htbp]
+\begin{table}[!ht]
   \centering
-  \caption{\textbf{Đối chiếu trước và sau Pha 2 tinh chỉnh trên màn \texttt{7-1} qua \texttt{--seed 2026} và kiểm chứng 100 lượt đa seed (5 seed độc lập \texttt{2027--2031}).} Giảm $c_2$ từ $0.01 \to 0.002$ vừa tăng năng lực trung bình vừa cắt giảm gần một nửa độ lệch chuẩn giữa các seed.}
+  \caption{\textbf{Đối chiếu các checkpoint màn \texttt{7-1} trên tập chuẩn \texttt{--seed 2026} (20 lượt) và tập kiểm chứng đa seed độc lập (100 lượt qua 5 seed \texttt{2027--2031}).} Hạ $c_2: 0.01 \to 0.002$ ở Pha 2 đồng thời nâng tỉ lệ vượt màn trung bình và cắt giảm gần một nửa độ lệch chuẩn liên seed.}
   \label{tab:stage2}
   \footnotesize
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    \textbf{Giai đoạn / Checkpoint \texttt{7-1}} & \textbf{Tổng bước} & \textbf{\texttt{evals.csv}} & \textbf{Entropy} & \textbf{Chuẩn \texttt{2026} ($\uparrow$)} & \textbf{5 seed (100 lượt, $\uparrow$)} & \textbf{Điểm chết (\texttt{seed=2026})} \\
+    \textbf{Giai đoạn / Checkpoint \texttt{7-1}} & \textbf{Tổng bước} & \textbf{\texttt{evals.csv}} & \textbf{Entropy} & \textbf{Chuẩn \texttt{2026} ($\uparrow$)} & \textbf{5 seed (100 lượt, $\uparrow$)} & \textbf{Tọa độ chết (\texttt{seed=2026})} \\
     \midrule
     Pha 1 --- \texttt{step\_005001216.pt} & 5.00M & \textbf{1.00} & 0.644 & 0.70 (14/20) & $0.690 \pm 0.111$ & 866($\times 2$), 2053, 2178--2201 \\
     Pha 1 --- \texttt{step\_008003584.pt} & 8.00M & 0.60 & 0.753 & 0.70 (14/20)$^*$ & $0.820 \pm 0.112$ & 867($\times 2$), 1388, 2168--2201 \\
@@ -283,40 +305,96 @@ Hình~\ref{fig:curves11}, \ref{fig:curves41} và \ref{fig:curves71} trình bày 
     Pha 2 --- \texttt{step\_001990656.pt} & 9.99M & \textbf{1.00} & \underline{0.528} & \underline{0.75 (15/20)} & $\mathbf{0.880 \pm 0.075}$ & 867($\times 2$), 1388, 1927, 2166 \\
     \bottomrule
   \end{tabular}\\[2pt]
-  {\scriptsize\raggedright $^*$ Chính sách tham lam (\texttt{argmax}) của \texttt{step\_008003584.pt} trên \texttt{seed=2026} đã đạt $0.85$ (17/20), chứng tỏ 3 lượt mất điểm do nhiễu entropy $0.753$.}
+  {\scriptsize\raggedright $^*$ Đánh giá tham lam (\texttt{argmax}) trên cùng trọng số \texttt{step\_008003584.pt} đạt $0.85$ (17/20), xác nhận 3 lượt rớt ở cuối Pha 1 xuất phát từ nhiễu lấy mẫu khi $H = 0.753$.}
 \end{table}
 
-\noindent\textbf{Phân tích nguyên nhân và hiệu quả biện pháp khắc phục.} Trên \texttt{1-1}, nhờ kết hợp \texttt{NoProgressTruncation(180)}, \texttt{flag\_bonus=5.0} và \texttt{RandomNoopStart(30)}, ba cụm điểm chết ban đầu ($x\approx 898$, $1{,}790$, $2{,}475$) biến mất hoàn toàn tại $4\text{M}$ bước ($20/20$ chạm cờ). Trên \texttt{4-1}, học chuyển giao giúp Mario tránh trọn vẹn Lakitu và Spinies ngay từ $500\text{k}$ bước ($60/60$ lượt \texttt{evals.csv} và $20/20$ lượt chuẩn đạt $x=3{,}593$). Trên \texttt{7-1} (Bảng~\ref{tab:stage2}), ở cuối Pha 1, hai cụm bệ pháo ($x\approx 1{,}388$) và Hammer Bros ($x\approx 2{,}168\text{--}2{,}201$) chiếm tới $4/6$ lượt hỏng trên \texttt{seed=2026} do entropy cao $0.753$ làm tăng tỉ lệ chọn sai nút nhảy khi lấy mẫu ngẫu nhiên. Sau Pha 2 nén entropy về đáy $0.517$ tại \texttt{step\_001503232.pt} (mốc đầu tiên đạt \texttt{evals.csv} $= 1.00$), tác tử đạt \textbf{0/20 lượt chết tại cả bệ pháo $1{,}388$ lẫn Hammer Bros $2{,}180$}, đẩy kết quả chuẩn lên \textbf{0.80 (16/20)} và nâng trung bình $100$ lượt trên 5 seed độc lập từ $0.820 \pm 0.112$ lên $\mathbf{0.860 \pm 0.058}$ (chứng minh cải thiện thực chất, không ăn may trên riêng \texttt{seed=2026}).
+Trên \texttt{1-1} (Hình~\ref{fig:failures}a), sự phối hợp giữa \texttt{NoProgressTruncation(180)} (cắt sớm các lượt đứng kẹt trước ống cống để tăng tần suất chạm điểm khó) và \texttt{flag\_bonus=5.0} đã giải quyết triệt để ba điểm nghẽn cổ điển tại $x \approx 898$, $1{,}790$ và $2{,}475$ khi hoàn tất $4\text{M}$ bước ($20/20$ chạm cờ). Tương tự, trên \texttt{4-1}, toàn bộ $60/60$ lượt đánh giá định kỳ từ mốc $0.5\text{M}$ trở đi và $20/20$ lượt chấm chuẩn đều về đích tại $x = 3{,}593$ mà không ghi nhận lượt chết nào trước Lakitu.
 
-\subsection{Giới hạn của phương pháp (Limitations)}
-Dù đạt trọn yêu cầu chấm điểm, hệ thống vẫn tồn tại ba giới hạn rõ rệt: (1) \emph{Đồng pha khởi đầu cố định tại $x \approx 867$ trên \texttt{7-1}}: trong cả Pha 1 và Pha 2, cả hai lượt có \texttt{noop\_steps} $= 19$ (lượt 3 và 8 của \texttt{seed=2026}) đều va chạm với nhịp đạn đầu màn do quỹ đạo chạy phản xạ chưa có bộ nhớ dài hạn (RNN/LSTM) để chủ động chờ nhịp; (2) \emph{Độ phân giải xám $84\times 84$}: các vật thể nhỏ và chuyển động nhanh như búa của Hammer Bros dễ bị mờ khi co giãn ảnh, giới hạn trần ổn định quanh $86\text{--}88\%$; (3) \emph{Nút cổ chai giả lập CPU}: mỗi màn phức tạp vẫn tốn $5\text{--}13$ giờ chạy trên Colab/Kaggle, khiến nhóm mới khảo sát sâu 2 seed cho thí nghiệm đối chứng $\gamma$.
+Trên màn \texttt{7-1} (Hình~\ref{fig:failures}b và Bảng~\ref{tab:stage2}), ở cuối Pha 1, $4/6$ lượt hỏng trên \texttt{--seed 2026} dồn vào tháp bệ pháo giữa màn ($x = 1{,}388$) và sàn Hammer Bros hai tầng ($x \in [2{,}168, 2{,}201]$) vì entropy cao ($0.753$) làm tăng xác suất bốc phải tổ hợp nhảy ngắn khi cần vượt quỹ đạo búa. Sau khi Pha 2 nén entropy về $0.517$ tại \texttt{step\_001503232.pt} (mốc đầu tiên đạt \texttt{evals.csv} $= 1.00$), tác tử ghi nhận \textbf{0/20 lượt chết tại cả bệ pháo $1{,}388$ lẫn Hammer Bros $2{,}180$}, đồng thời nâng hiệu năng trên 5 seed độc lập (\texttt{2027--2031}) từ $0.820 \pm 0.112$ lên $\mathbf{0.860 \pm 0.058}$ --- khẳng định sự cải thiện mang tính hệ thống chứ không khớp quá mức vào một seed đơn lẻ. Đối chiếu nhật ký từng lượt trong \texttt{ket-qua-7-1.json} giải thích chính xác \textbf{4 lượt thất bại còn lại} của checkpoint nộp:
+\begin{itemize}
+  \item \textbf{Hai lượt va chạm đồng pha tất định tại $x = 867$ (lượt thứ 4 và thứ 9):} Cả hai lượt này đều có đúng \texttt{noop\_steps} $= 19$ và cùng kết thúc ở bước tác tử thứ $73$ trong cả Pha 1 lẫn Pha 2, khi quỹ đạo chạy tốc độ tối đa giao cắt đúng pha viên đạn Bullet Bill bắn ngang ở cụm pháo đầu màn.
+  \item \textbf{Hai lượt phương sai lấy mẫu ngẫu nhiên tại $x = 366$ (lượt 10, bước 35) và $x = 1{,}925$ (lượt 5, bước 180):} Cả hai lượt đều khởi phát với \texttt{noop\_steps} $= 11$ (va chạm quái/đạn sớm tại $366$ và trụ pháo trước cầu thang tại $1{,}925$), trong khi lượt thứ 8 có cùng \texttt{noop\_steps} $= 11$ lại vượt màn thành công ($x = 2{,}857$). Điều này chứng minh hai lượt rớt lẻ là hệ quả xác suất còn dư của cơ chế lấy mẫu \texttt{Categorical.sample} ($H = 0.517 > 0$) chứ không phải điểm mù cấu trúc của chính sách.
+\end{itemize}
 
+\subsection{Giới hạn của Phương pháp (Limitations)}
+Bên cạnh kết quả đạt chuẩn trên cả ba màn, giải pháp hiện tại vẫn có ba giới hạn biên rõ ràng: (1) \emph{Thiếu bộ nhớ trạng thái dài hạn}: vì mạng Nature-CNN chỉ nhìn cửa sổ $4$ khung gần nhất ($\approx 0.27\text{ s}$), chính sách phản xạ khó chủ động dừng nhịp chờ pha đạn khi rơi vào độ trễ khởi phát bất lợi như \texttt{noop\_steps} $= 19$ trên \texttt{7-1} (cần tích hợp thêm tầng hồi quy LSTM/GRU để khắc phục); (2) \emph{Tổn hao chi tiết thị giác ở độ phân giải $84\times 84$}: các vật thể kích thước vài điểm ảnh như búa bay của Hammer Bros bị nhòe biên khi co giãn ảnh xám, giới hạn trần thành công đa seed quanh vùng $86\text{--}88\%$; (3) \emph{Chi phí giả lập CPU tuần tự}: mỗi nhánh huấn luyện màn khó vẫn tiêu tốn $5\text{--}13\text{ giờ}$ trên tài nguyên Colab/Kaggle miễn phí, giới hạn quy mô đối chứng $\gamma$ ở $n = 2$ seed/cấu hình.
+
+\FloatBarrier
 % ==================== MỤC 6 ====================
-\clearpage
-\section{Phân công công việc và Kết luận}
+\section{Phân công Công việc và Kết luận}
 
-Nhóm 1 phát triển mã nguồn theo mô hình bốn nhánh Git độc lập (\texttt{viet}, \texttt{son}, \texttt{quang}, \texttt{tin}) gộp vào \texttt{main} sau khi vượt qua kiểm thử \texttt{pytest}; cả bốn thành viên đều tham gia vận hành thực nghiệm song song trên Kaggle/Colab và nắm vững toàn bộ toán học, mã nguồn và chẩn đoán thực nghiệm cho buổi vấn đáp (Bảng~\ref{tab:team}).
+Nhóm 1 tổ chức phát triển mã nguồn trên bốn nhánh Git độc lập (\texttt{viet}, \texttt{son}, \texttt{quang}, \texttt{tin}) và chỉ hợp nhất vào nhánh \texttt{main} sau khi vượt qua bộ kiểm thử tự động \texttt{pytest}. Cả bốn thành viên đều trực tiếp vận hành các nhánh huấn luyện song song trên Kaggle/Colab và nắm vững toàn diện cơ sở toán học, mã nguồn cùng số liệu chẩn đoán để phục vụ kiểm tra vấn đáp độc lập (Bảng~\ref{tab:team}).
 
-\begin{table}[!htbp]
+\begin{table}[!ht]
   \centering
   \caption{\textbf{Phân công đóng góp của 4 thành viên Nhóm 1 xuyên suốt 4 tuần thực hiện đồ án.}}
   \label{tab:team}
   \footnotesize
-  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.95cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{4.8cm}>{\raggedright\arraybackslash}p{4.75cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
     \toprule
-    \textbf{Thành viên} & \textbf{Cài đặt \& Kiểm thử (Tuần 1)} & \textbf{Huấn luyện \& Thực nghiệm (Tuần 2--3)} & \textbf{Báo cáo \& Vấn đáp (Tuần 4)} \\
+    \textbf{Thành viên (MSSV)} & \textbf{Cài đặt \& Kiểm thử (Tuần 1)} & \textbf{Huấn luyện \& Thực nghiệm (Tuần 2--3)} & \textbf{Báo cáo \& Vấn đáp (Tuần 4)} \\
     \midrule
-    \textbf{1. Việt}\newline\emph{(\texttt{viet})} & Phụ trách Phân hệ 1 (cùng Tín): \texttt{FrameSkip}, \texttt{GrayResize}, \texttt{ScalarizeReward}, \texttt{NoProgressTruncation}, \texttt{MarioRewardShaping} (\texttt{wrappers.py}, \texttt{env.py}); 43/43 test. & Huấn luyện màn bắt buộc \texttt{1-1} (4M, Kaggle T4) và nhánh baseline \texttt{1-1} 3M (2 seed); đạt \textbf{1.00 (20/20)} trên \texttt{1-1}. & Mục 1.1 (mô hình hóa MDP, tiền xử lý, max-pool NES, vô hướng hóa) và Mục 2 (thiết lập môi trường). \\
-    \addlinespace[3pt]
-    \textbf{2. Sơn}\newline\emph{(\texttt{son})} & Phụ trách Phân hệ 2 (cùng Tín): mạng \texttt{ActorCritic} Nature-CNN, khởi tạo trực giao $\text{gain}=0.01$ (\texttt{model.py}); 6/6 test. & Huấn luyện màn thưởng \texttt{4-1} (6M, học chuyển giao từ \texttt{1-1}); đạt \textbf{1.00 (20/20)} và kiểm chứng video chuẩn. & Mục 1.2 (kiến trúc mạng, độ phức tạp tham số) và Mục 5 (phân tích thất bại theo tọa độ $x_{\text{pos}}$). \\
-    \addlinespace[3pt]
-    \textbf{3. Quang}\newline\emph{(\texttt{quang})} & Phụ trách Phân hệ 3 (cùng Tín): \texttt{compute\_gae}, \texttt{clipped\_policy\_loss}, \texttt{value\_loss}, KL/clipfrac, \texttt{ppo\_loss}, \texttt{ppo\_update} (\texttt{ppo.py}); 19/19 test. & Thực hiện thí nghiệm đối chứng (Ablation) 2 seed trên \texttt{1-1} (3M): $\gamma=0.99$ vs. $\gamma=0.90$ (Kaggle CPU/T4). & Mục 1.3 (toán học GAE \& PPO), Mục 3 (chẩn đoán 6 đường cong) và Mục 4 (Ablation). \\
-    \addlinespace[3pt]
-    \textbf{4. Tín}\newline\emph{(\texttt{tin})} & Đồng rà soát, tích hợp Phân hệ 1--3 (89/89 \texttt{pytest}) \& phụ trách riêng Phân hệ 4: \texttt{train.py} đa nền tảng, \texttt{init\_ckpt}, W\&B, \texttt{configs/*.yaml}, notebook Colab/Kaggle, \texttt{plot\_report.py}. & Huấn luyện màn ngoài danh sách \texttt{7-1} theo lộ trình 2 pha (8M + 1.99M = 9.99M), chẩn đoán phình entropy, kiểm chứng 5 seed WSL2 đạt \textbf{0.80 (16/20)}. & Vẽ hình vector khoa học, hoàn thiện báo cáo LaTeX PDF, slide, đóng gói \texttt{nhom-1.zip} và điều phối demo. \\
+    \textbf{1. Đào Văn Việt}\newline\texttt{24022489} \emph{(\texttt{viet})} & Phụ trách Phân hệ 1 (cùng Tín): \texttt{FrameSkip}, \texttt{GrayResize}, \texttt{ScalarizeReward}, \texttt{NoProgressTruncation}, \texttt{MarioRewardShaping} (\texttt{wrappers.py}, \texttt{env.py}); 43/43 test. & Thực hiện thí nghiệm đối chứng (Ablation) 2 seed trên \texttt{1-1} (3M): $\gamma=0.99$ vs. $\gamma=0.90$ (Kaggle CPU/T4). & Mục 1.1 (mô hình hóa MDP, tiền xử lý, max-pool NES, vô hướng hóa) và Mục 4 (Ablation). \\
+    \addlinespace[2.5pt]
+    \textbf{2. Lưu Uyên Sơn}\newline\texttt{24022441} \emph{(\texttt{son})} & Phụ trách Phân hệ 2 (cùng Tín): mạng \texttt{ActorCritic} Nature-CNN, khởi tạo trực giao $\text{gain}=0.01$ (\texttt{model.py}); 6/6 test. & Huấn luyện màn thưởng \texttt{4-1} (6M, học chuyển giao từ \texttt{1-1}); đạt \textbf{1.00 (20/20)} và kiểm chứng video chuẩn. & Mục 1.2 (kiến trúc mạng, độ phức tạp tham số) và Mục 5 (phân tích thất bại theo tọa độ $x_{\text{pos}}$). \\
+    \addlinespace[2.5pt]
+    \textbf{3. Trần Đức Quang}\newline\texttt{24022435} \emph{(\texttt{quang})} & Phụ trách Phân hệ 3 (cùng Tín): \texttt{compute\_gae}, \texttt{clipped\_policy\_loss}, \texttt{value\_loss}, KL/clipfrac, \texttt{ppo\_loss}, \texttt{ppo\_update} (\texttt{ppo.py}); 19/19 test. & Huấn luyện màn ngoài danh sách \texttt{7-1} theo lộ trình 2 pha (8M + 1.99M = 9.99M), chẩn đoán phình entropy, kiểm chứng 5 seed WSL2 đạt \textbf{0.80 (16/20)}. & Mục 1.3 (toán học GAE \& PPO) và Mục 3 (chẩn đoán 6 đường cong học). \\
+    \addlinespace[2.5pt]
+    \textbf{4. Trần Trung Tín}\newline\texttt{24022465} \emph{(\texttt{tin})} & Đồng rà soát, tích hợp Phân hệ 1--3 (89/89 \texttt{pytest}) \& phụ trách riêng Phân hệ 4: \texttt{train.py} đa nền tảng, \texttt{init\_ckpt}, W\&B, \texttt{configs/*.yaml}, notebook Colab/Kaggle, \texttt{plot\_report.py}. & Huấn luyện màn bắt buộc \texttt{1-1} (4M, Kaggle T4) và nhánh baseline \texttt{1-1} 3M (2 seed); đạt \textbf{1.00 (20/20)} trên \texttt{1-1}. & Mục 2 (thiết lập môi trường), vẽ hình vector khoa học, hoàn thiện báo cáo LaTeX PDF, slide, đóng gói \texttt{nhom-1.zip} và điều phối demo. \\
     \bottomrule
   \end{tabular}
 \end{table}
+\FloatBarrier
 
-\noindent\textbf{Kết luận.} Nhóm 1 đã hoàn thiện trọn vẹn đồ án với hiệu năng kỹ thuật tối đa (\textbf{80/70 điểm} phần cài đặt và thực nghiệm: 30đ \texttt{pytest}, 25đ màn \texttt{1-1}, 15đ màn \texttt{4-1} và +10đ thưởng ngoài danh sách \texttt{7-1}). Thực nghiệm chứng minh rằng hiệu quả của PPO trên trò chơi điều khiển từ điểm ảnh không chỉ đến từ cài đặt toán học chính xác (tách bạch \texttt{terminated}/\texttt{truncated}, khởi tạo trực giao) mà còn phụ thuộc trực tiếp vào chẩn đoán định lượng: cân bằng tầm nhìn chiết khấu $\gamma$, tận dụng học chuyển giao liên màn và điều tiết hệ số entropy đúng lúc ở giai đoạn cuối để chuyển hóa năng lực ẩn của mạng thành tỉ lệ vượt màn ổn định dưới lấy mẫu ngẫu nhiên.
+\noindent\textbf{Kết luận.} Đồ án đã hoàn thành toàn diện các mục tiêu kỹ thuật và thực nghiệm với \textbf{89/89} bài kiểm thử \texttt{pytest} vượt qua (30/30đ), tỉ lệ chạm cờ chuẩn đạt \textbf{1.00 (20/20)} trên màn bắt buộc \texttt{1-1} (25/25đ), \textbf{1.00 (20/20)} trên màn thưởng \texttt{4-1} (15/15đ) và \textbf{0.80 (16/20)} trên màn ngoài danh sách \texttt{7-1} (+10/10đ thưởng) trong ngân sách $\le 10\text{M}$ bước. Các kết quả đối chứng khẳng định rằng để PPO chinh phục ổn định trò chơi hành động từ điểm ảnh dưới cơ chế đánh giá ngẫu nhiên, bên cạnh việc cài đặt chuẩn xác toán học GAE tách bạch \texttt{terminated}/\texttt{truncated} và khởi tạo trực giao, việc chẩn đoán động học qua đường cong học --- từ cân bằng tầm nhìn chiết khấu $\gamma$, tận dụng học chuyển giao liên màn đến điều tiết hệ số entropy hai pha ở cuối kỳ --- giữ vai trò quyết định.
+
+\FloatBarrier
+% ==================== TÀI LIỆU THAM KHẢO (PHỤ LỤC 04 UET) ====================
+\section*{Tài liệu tham khảo}
+\begingroup
+\small
+\makeatletter
+\renewenvironment{thebibliography}[1]{%
+  \list{\@biblabel{\@arabic\c@enumiv}}{%
+    \settowidth\labelwidth{\@biblabel{#1}}%
+    \leftmargin\labelwidth
+    \advance\leftmargin\labelsep
+    \topsep=2pt
+    \itemsep=1.5pt
+    \parsep=0pt
+    \usecounter{enumiv}%
+    \let\p@enumiv\@empty
+    \renewcommand\theenumiv{\@arabic\c@enumiv}%
+  }%
+  \sloppy\clubpenalty4000\widowpenalty4000%
+}{\endlist}
+\makeatother
+
+\noindent\textbf{Tiếng Việt}
+\begin{thebibliography}{9}
+\bibitem{iai2026rl}
+Viện Trí tuệ nhân tạo, \emph{Bài giảng và tài liệu học phần Học tăng cường (Học kỳ 1, 2026--2027)}, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội, 2026. Địa chỉ: \url{https://courses.iaidev.com/reinforcement-learning-planning/2627-1/index.html}.
+\end{thebibliography}
+
+\smallskip
+\noindent\textbf{Tiếng Anh}
+\begin{thebibliography}{9}
+\setcounter{enumiv}{1}
+\bibitem{alegre2023mogym}
+L. N. Alegre, F. Felten, E. Talbi, G. Danoy, A. Nowé, A. L. C. Bazzan, and B. C. da Silva, ``MO-Gymnasium: A Library of Multi-Objective Reinforcement Learning Environments'', \emph{Proceedings of the 35th Benelux Conference on Artificial Intelligence (BNAIC/BeneLearn)}, 2023, pp. 1--7.
+
+\bibitem{huang2022ppo37}
+S. Huang, R. F. J. Dossa, A. Raffin, A. Kanervisto, and W. Wang, ``The 37 Implementation Details of Proximal Policy Optimization'', \emph{ICLR Blog Track}, 2022, pp. 1--18.
+
+\bibitem{mnih2015human}
+V. Mnih, K. Kavukcuoglu, D. Silver, A. A. Rusu, J. Veness, M. G. Bellemare, et al., ``Human-level control through deep reinforcement learning'', \emph{Nature}, Vol. 518, 2015, pp. 529--533.
+
+\bibitem{schulman2016gae}
+J. Schulman, P. Moritz, S. Levine, M. Jordan, and P. Abbeel, ``High-Dimensional Continuous Control Using Generalized Advantage Estimation'', \emph{Proceedings of the International Conference on Learning Representations (ICLR)}, 2016, pp. 1--14.
+
+\bibitem{schulman2017ppo}
+J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal Policy Optimization Algorithms'', \emph{arXiv preprint arXiv:1707.06347}, 2017, pp. 1--12.
+\end{thebibliography}
+\endgroup
 
 \end{document}
