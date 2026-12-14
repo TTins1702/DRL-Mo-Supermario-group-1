@@ -132,7 +132,7 @@
     \textbf{\color{navy}02} & \textbf{Phương pháp \& Chẩn đoán} & \textcolor{muted}{Nature-CNN, GAE/PPO-Clip \& giải mã phình ngược entropy} \\
     \textbf{\color{navy}03} & \textbf{Thực nghiệm (\texttt{RQ1--RQ3})} & \textcolor{muted}{Hiệu năng chuẩn, học chuyển giao, nén entropy 2 pha \& Ablation $\gamma$} \\
     \textbf{\color{navy}04} & \textbf{Phân tích Thất bại (\texttt{RQ4})} & \textcolor{muted}{Giải phẫu điểm chết theo $x_{\text{pos}}$ \& kiểm chứng 5 seed độc lập} \\
-    \textbf{\color{navy}05} & \textbf{Giới hạn, Kết luận \& Demo} & \textcolor{muted}{Điều kiện biên, phân công nhóm \& chiếu video \texttt{--seed 2026}} \\
+    \textbf{\color{navy}05} & \textbf{Giới hạn, Kết luận \& Phân công} & \textcolor{muted}{Điều kiện biên, hướng phát triển \& phân công nhóm} \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -411,17 +411,17 @@
 \end{frame}
 
 % ============================================================================
-% Slide 13 (5.1): Limitations, Future Work, Team & Demo Transition
+% Slide 13 (5.1): Limitations, Future Work & Team Contributions
 % ============================================================================
 \activesec=5
-\begin{frame}{Giới hạn, Hướng Phát triển \& Chuẩn bị Demo Video}
-  \vspace{0.08cm}
+\begin{frame}{Giới hạn, Hướng Phát triển \& Phân công Nhóm}
+  \vspace{0.25cm}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
       \hspace{0.15cm}\accentblock{muted}{0.92\textwidth}{%
-        {\small\bfseries\color{ink}Giới hạn hiện tại}\\[0.3em]
+        {\small\bfseries\color{ink}Giới hạn hiện tại}\\[0.35em]
         \footnotesize
-        \begin{itemize}\setlength{\itemsep}{0.34em}
+        \begin{itemize}\setlength{\itemsep}{0.40em}
           \item \textbf{Thiếu bộ nhớ dài hạn:} Cửa sổ $4$ khung ($\approx 0.27\text{ s}$) khó chủ động chờ pha đạn khi \texttt{noop}=19.
           \item \textbf{Độ phân giải $84\times 84$:} Búa bay nhỏ bị nhòe biên, giới hạn trần quanh $86\text{--}88\%$.
           \item \textbf{Chi phí giả lập CPU:} Tốn $5\text{--}13\text{ h/lần}$ chạy, mới khảo sát sâu $2$ seed cho Ablation $\gamma$.
@@ -430,20 +430,15 @@
     \end{column}
     \begin{column}{0.49\textwidth}
       \hspace{0.15cm}\accentblock{tealok}{0.92\textwidth}{%
-        {\small\bfseries\color{tealok}Hướng phát triển \& Phân công}\\[0.3em]
+        {\small\bfseries\color{tealok}Hướng phát triển \& Phân công}\\[0.35em]
         \footnotesize
-        \begin{itemize}\setlength{\itemsep}{0.34em}
+        \begin{itemize}\setlength{\itemsep}{0.40em}
           \item \textbf{Cải tiến kiến trúc:} Tích hợp RNN/LSTM sau Nature-CNN và lịch suy giảm $c_2$ liên tục theo \texttt{lr}.
           \item \textbf{Đóng góp Nhóm 1:} Việt (Wrappers, Ablation $\gamma$), Sơn (Model, Phân tích lỗi), Quang (GAE/PPO, Màn \texttt{7-1}), Tín (Hạ tầng, Màn \texttt{1-1}, Báo cáo \& Slide).
         \end{itemize}
       }
     \end{column}
   \end{columns}
-  \vspace{0.32cm}
-  {\color{hairline}\hrule height 0.6pt}\vspace{0.20cm}
-  \footnotesize
-  \textbf{\color{navy}Chuyển sang Demo Chuẩn (\texttt{--episodes 20 --seed 2026}):}
-  \quad Video \texttt{1-1.mp4} (\textbf{1.00}) \quad$\cdot$\quad \texttt{4-1.mp4} (\textbf{1.00}) \quad$\cdot$\quad \texttt{7-1.mp4} (\textbf{0.80}).
 \end{frame}
 
 % ============================================================================
@@ -451,15 +446,14 @@
 % ============================================================================
 \activesec=0
 \begin{frame}[plain]
-  \vspace{1.45cm}
+  \vspace{1.60cm}
   \begin{center}
     {\fontsize{18.5}{23}\selectfont\bfseries\color{ink} Cảm ơn Thầy/Cô và các bạn đã lắng nghe!}\\[0.42cm]
-    {\large\color{navy} Mời Hội đồng đặt câu hỏi (Q\&A)}\\[1.0cm]
+    {\large\color{navy} Mời Thầy/Cô và các bạn cùng đặt câu hỏi (Q\&A)}\\[1.05cm]
     \begin{minipage}{0.95\textwidth}
-      {\color{hairline}\hrule height 0.8pt}\vspace{0.35cm}
+      {\color{hairline}\hrule height 0.8pt}\vspace{0.38cm}
       \centering
-      {\footnotesize\bfseries\color{ink} Nhóm 1 — Trần Trung Tín $\cdot$ Đào Văn Việt $\cdot$ Lưu Uyên Sơn $\cdot$ Trần Đức Quang}\\[0.24cm]
-      {\scriptsize\color{muted}\texttt{bao-cao-nhom-1.pdf} \enspace$\cdot$\enspace \texttt{Nhom1\_MarioPPO\_Slides.\{pdf,pptx\}} \enspace$\cdot$\enspace \texttt{nhom-1.zip}}
+      {\footnotesize\bfseries\color{ink} Nhóm 1 — Trần Trung Tín $\cdot$ Đào Văn Việt $\cdot$ Lưu Uyên Sơn $\cdot$ Trần Đức Quang}
     \end{minipage}
   \end{center}
 \end{frame}

@@ -387,7 +387,7 @@ def build_pptx(output_path: Path = OUTPUT_PPTX) -> Path:
             ["02", "Phương pháp & Chẩn đoán", "Nature-CNN, GAE/PPO-Clip & giải mã phình ngược entropy"],
             ["03", "Thực nghiệm (RQ1–RQ3)", "Hiệu năng chuẩn, học chuyển giao, nén entropy 2 pha & Ablation γ"],
             ["04", "Phân tích Thất bại (RQ4)", "Giải phẫu điểm chết theo x_{pos} & kiểm chứng 5 seed độc lập"],
-            ["05", "Giới hạn, Kết luận & Demo", "Điều kiện biên, phân công nhóm & chiếu video --seed 2026"],
+            ["05", "Giới hạn, Kết luận & Phân công", "Điều kiện biên, hướng phát triển & phân công nhóm"],
         ],
         [0.9, 3.85, 7.08],
         [PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT],
@@ -644,64 +644,52 @@ def build_pptx(output_path: Path = OUTPUT_PPTX) -> Path:
     )
 
     # ------------------------------------------------------------------
-    # Slide 13: Limitations, Future Work, Team & Demo
+    # Slide 13: Limitations, Future Work & Team
     # ------------------------------------------------------------------
-    s13 = _new_slide(prs, "Giới hạn, Hướng Phát triển & Chuẩn bị Demo Video", 13, active_sec=5)
+    s13 = _new_slide(prs, "Giới hạn, Hướng Phát triển & Phân công Nhóm", 13, active_sec=5)
     _add_accent_block(
-        s13, 0.65, 1.35, 5.75, 4.1, C_MUTED,
+        s13, 0.65, 1.50, 5.75, 4.3, C_MUTED,
         [
             ("Giới hạn hiện tại", True, C_INK, 15, False),
             ("▪  Thiếu bộ nhớ dài hạn: Cửa sổ 4 khung (≈ 0.27 s) khó chủ động chờ pha đạn khi noop=19.", False, C_INK, 12.5, False),
             ("▪  Độ phân giải 84×84: Búa bay nhỏ bị nhòe biên, giới hạn trần quanh 86–88%.", False, C_INK, 12.5, False),
             ("▪  Chi phí giả lập CPU: Tốn 5–13 h/lần chạy, mới khảo sát sâu 2 seed cho Ablation γ.", False, C_INK, 12.5, False),
         ],
-        space_after=8,
+        space_after=10,
     )
     _add_accent_block(
-        s13, 6.80, 1.35, 5.88, 4.1, C_TEAL,
+        s13, 6.80, 1.50, 5.88, 4.3, C_TEAL,
         [
             ("Hướng phát triển & Phân công", True, C_TEAL, 15, False),
             ("▪  Cải tiến kiến trúc: Tích hợp RNN/LSTM sau Nature-CNN và lịch suy giảm c_{2} liên tục theo lr.", False, C_INK, 12.5, False),
             ("▪  Đóng góp Nhóm 1: Việt (Wrappers, Ablation γ), Sơn (Model, Phân tích lỗi), Quang (GAE/PPO, Màn 7-1), Tín (Hạ tầng, Màn 1-1, Báo cáo & Slide).", False, C_INK, 12.5, False),
         ],
-        space_after=10,
+        space_after=12,
     )
-    _add_hline(s13, 0.65, 5.75, 12.03)
-    tb = s13.shapes.add_textbox(Inches(0.65), Inches(5.96), Inches(12.03), Inches(0.55))
-    p = tb.text_frame.paragraphs[0]
-    r1 = p.add_run()
-    r1.text, r1.font.name, r1.font.size, r1.font.bold, r1.font.color.rgb = "Chuyển sang Demo Chuẩn (--episodes 20 --seed 2026):  ", FONT_NAME, Pt(13), True, C_NAVY
-    _add_formatted_runs(p, "Video 1-1.mp4 (1.00)  ·  4-1.mp4 (1.00)  ·  7-1.mp4 (0.80).", 13, C_INK, bold=True)
 
     # ------------------------------------------------------------------
     # Slide 14: Closing Slide
     # ------------------------------------------------------------------
     s14 = _new_slide(prs, None, 14, active_sec=0)
-    tb = s14.shapes.add_textbox(Inches(0.8), Inches(2.25), Inches(11.73), Inches(0.8))
+    tb = s14.shapes.add_textbox(Inches(0.8), Inches(2.35), Inches(11.73), Inches(0.8))
     p = tb.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
     r.text, r.font.name, r.font.size, r.font.bold, r.font.color.rgb = "Cảm ơn Thầy/Cô và các bạn đã lắng nghe!", FONT_NAME, Pt(28), True, C_INK
 
-    tb = s14.shapes.add_textbox(Inches(0.8), Inches(3.22), Inches(11.73), Inches(0.55))
+    tb = s14.shapes.add_textbox(Inches(0.8), Inches(3.32), Inches(11.73), Inches(0.55))
     p = tb.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
-    r.text, r.font.name, r.font.size, r.font.color.rgb = "Mời Hội đồng đặt câu hỏi (Q&A)", FONT_NAME, Pt(18), C_NAVY
+    r.text, r.font.name, r.font.size, r.font.color.rgb = "Mời Thầy/Cô và các bạn cùng đặt câu hỏi (Q&A)", FONT_NAME, Pt(18), C_NAVY
 
-    _add_hline(s14, 1.35, 4.45, 10.63)
+    _add_hline(s14, 1.35, 4.58, 10.63)
 
-    tb = s14.shapes.add_textbox(Inches(0.8), Inches(4.78), Inches(11.73), Inches(0.4))
+    tb = s14.shapes.add_textbox(Inches(0.8), Inches(4.92), Inches(11.73), Inches(0.4))
     p = tb.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
     r.text, r.font.name, r.font.size, r.font.bold, r.font.color.rgb = "Nhóm 1 — Trần Trung Tín · Đào Văn Việt · Lưu Uyên Sơn · Trần Đức Quang", FONT_NAME, Pt(12.5), True, C_INK
-
-    tb = s14.shapes.add_textbox(Inches(0.8), Inches(5.20), Inches(11.73), Inches(0.35))
-    p = tb.text_frame.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text, r.font.name, r.font.size, r.font.color.rgb = "reports/bao-cao-nhom-1.pdf  ·  slides/Nhom1_MarioPPO_Slides.{pdf,pptx}  ·  nhom-1.zip", MONO_FONT, Pt(11), C_MUTED
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(output_path)
