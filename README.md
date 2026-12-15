@@ -1,6 +1,34 @@
-# mario-ppo: kho mã khởi đầu của đồ án
+# Đồ án cuối kỳ Học tăng cường — Nhóm 1 (Mario PPO)
 
-Đề bài đầy đủ: `de-bai.md`.
+**Thành viên Nhóm 1 (Ngành Trí tuệ nhân tạo, Trường ĐH Công nghệ — ĐHQGHN):**
+Trần Trung Tín (`24022465`) · Đào Văn Việt (`24022489`) · Lưu Uyên Sơn (`24022441`) · Trần Đức Quang (`24022435`).
+
+Đề bài đầy đủ: `de-bai.md`. Báo cáo 8 trang: `reports/bao-cao-nhom-1.pdf`. Slide trình chiếu: `slides/Nhom1_MarioPPO_Slides.{pdf,pptx}`.
+
+## Danh sách 3 checkpoint nộp chính thức & Lệnh chấm nhanh
+
+> **Lưu ý cho màn thưởng ngoài danh sách `7-1`:** Thư mục `runs/7-1_seed1/` là checkpoint trung gian **Pha 1** (`8.00M` bước, `flag_rate = 0.70`) dùng làm đầu vào `init_ckpt` cho **Pha 2**. Checkpoint nộp chính thức của `7-1` nằm tại **`runs/7-1_stage2_finetune/checkpoints/step_001503232.pt`** (tổng tích lũy hai pha `9,506,816 <= 10M` bước, `flag_rate = 0.80`).
+
+| Hạng mục | Màn | Checkpoint nộp chính thức | Tổng bước | Kết quả chuẩn (`--episodes 20 --seed 2026`) | JSON & Video |
+| :--- | :---: | :--- | :---: | :---: | :--- |
+| Bắt buộc (Mục 3.2) | `1-1` | `runs/1-1_seed1/checkpoints/step_004001792.pt` | `4,001,792` | **`1.00` (20/20)**, `mean_x = 3161` | `runs/1-1_seed1/{ket-qua-1-1.json, 1-1.mp4}` |
+| Màn thưởng DS (Mục 3.3) | `4-1` | `runs/4-1_seed1/checkpoints/step_006000640.pt` | `6,000,640` | **`1.00` (20/20)**, `mean_x = 3593` | `runs/4-1_seed1/{ket-qua-4-1.json, 4-1.mp4}` |
+| Điểm thưởng ngoài DS | `7-1` | `runs/7-1_stage2_finetune/checkpoints/step_001503232.pt` | `9,506,816` *(8.00M + 1.50M)* | **`0.80` (16/20)**, `mean_x = 2487` | `runs/7-1_stage2_finetune/{ket-qua-7-1.json, 7-1.mp4}` |
+
+Lệnh tái lập toàn bộ kiểm thử và kết quả đánh giá chuẩn (Mục 4):
+
+```bash
+pytest -q                                                                                                       # 89/89 passed
+python -m mario_ppo.evaluate --ckpt runs/1-1_seed1/checkpoints/step_004001792.pt --level 1-1 --episodes 20 --seed 2026
+python -m mario_ppo.evaluate --ckpt runs/4-1_seed1/checkpoints/step_006000640.pt --level 4-1 --episodes 20 --seed 2026
+python -m mario_ppo.evaluate --ckpt runs/7-1_stage2_finetune/checkpoints/step_001503232.pt --level 7-1 --episodes 20 --seed 2026
+```
+
+Thí nghiệm đối chứng (Ablation $\gamma=0.90$ vs $\gamma=0.99$, 2 seed/cấu hình): `runs/ablation/gamma090_seed{1,2}/`, `runs/ablation/gamma099_seed{1,2}/` và tổng hợp phần cứng/SPS tại `runs/metadata_summary.json`.
+
+---
+
+## Hướng dẫn cài đặt và sử dụng (kho mã gốc)
 
 ## Cài đặt
 
