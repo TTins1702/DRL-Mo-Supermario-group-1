@@ -71,7 +71,7 @@
 
 % ==================== MỞ ĐẦU (INVERTED FUNNEL) ====================
 \section*{Mở đầu}
-Bài toán huấn luyện tác tử điều khiển trò chơi điện tử trực tiếp từ điểm ảnh thô là thước đo kinh điển cho khả năng kết hợp biểu diễn thị giác với ra quyết định tuần tự dưới thông tin quan sát không đầy đủ~\cite{mnih2015human}. Trên môi trường đa mục tiêu \texttt{mo-supermario-v0}~\cite{alegre2023mogym}, tác tử phải chuyển đổi chuỗi khung ảnh RGB $240\times 256$ và véc-tơ thưởng 5 chiều thành các tổ hợp nút bấm thời gian thực để vượt qua địa hình hố nhảy, ống cống và kẻ địch di chuyển theo chu kỳ~\cite{iai2026rl}. Sự kết hợp giữa kiến trúc trích xuất đặc trưng tích chập Nature-CNN~\cite{mnih2015human}, ước lượng lợi thế tổng quát GAE~\cite{schulman2016gae} và mục tiêu vùng tin cậy cắt ngưỡng PPO~\cite{schulman2017ppo, huang2022ppo37} tạo nên khung giải pháp chuẩn nhờ tính ổn định gradient và hiệu quả tận dụng mẫu trên nhiều epoch.
+Bài toán huấn luyện tác tử điều khiển trò chơi điện tử trực tiếp từ điểm ảnh thô là thước đo kinh điển cho khả năng kết hợp biểu diễn thị giác với ra quyết định tuần tự dưới thông tin quan sát không đầy đủ~\cite{mnih2015human}. Trên môi trường đa mục tiêu \texttt{mo-supermario-v0}~\cite{felten2023mogym}, tác tử phải chuyển đổi chuỗi khung ảnh RGB $240\times 256$ và véc-tơ thưởng 5 chiều thành các tổ hợp nút bấm thời gian thực để vượt qua địa hình hố nhảy, ống cống và kẻ địch di chuyển theo chu kỳ~\cite{iai2026rl}. Sự kết hợp giữa kiến trúc trích xuất đặc trưng tích chập Nature-CNN~\cite{mnih2015human}, ước lượng lợi thế tổng quát GAE~\cite{schulman2016gae} và mục tiêu vùng tin cậy cắt ngưỡng PPO~\cite{schulman2017ppo, huang2022ppo37} tạo nên khung giải pháp chuẩn nhờ tính ổn định gradient và hiệu quả tận dụng mẫu trên nhiều epoch.
 
 Tuy nhiên, khi mở rộng từ các màn địa hình tĩnh (\texttt{1-1}) sang màn có mật độ kẻ địch động dày đặc (\texttt{7-1} với bệ pháo Bullet Bill và cặp Hammer Bros), cấu hình PPO tiêu chuẩn bộc lộ độ vênh lớn giữa năng lực biểu diễn của mạng và kết quả chấm điểm công khai. Vì giao thức đánh giá~\cite{iai2026rl} giữ nguyên cơ chế \emph{lấy mẫu hành động ngẫu nhiên} từ phân phối chính sách $\pi_{\boldsymbol{\theta}}(\cdot|\mathbf{s}_t)$ sau $n_i \in \{0,\dots,30\}$ bước \texttt{NOOP} khởi đầu, mọi nhiễu xác suất ở các nút nhảy chính xác đều tích lũy thành xác suất tử vong dọc màn chơi. Phân tích định lượng của nhóm chỉ ra rằng ở nửa cuối quá trình huấn luyện dài hạn, khi lịch giảm tốc độ học tuyến tính làm suy yếu biên độ cập nhật lợi thế, hệ số entropy cố định $c_2 = 0.01$ đẩy entropy chính sách phình ngược từ $0.570$ lên $0.753$, làm mất $15$ điểm phần trăm tỉ lệ chạm cờ so với đánh giá tham lam.
 
@@ -93,7 +93,7 @@ Từ chẩn đoán đó, chúng tôi xây dựng hệ thống Actor--Critic PPO 
 \section{Cài đặt Hệ thống, Kiến trúc, Độ phức tạp và Kiểm thử (\texttt{pytest})}
 
 \subsection{Mô hình hóa MDP và Chuỗi Wrapper (\texttt{wrappers.py}, \texttt{env.py})}
-Môi trường \texttt{mo-supermario-v0}~\cite{alegre2023mogym} xuất khung ảnh RGB $240\times 256\times 3$ và phần thưởng véc-tơ $\mathbf{r}_t = (r_x,\allowbreak r_{\text{time}},\allowbreak r_{\text{death}},\allowbreak r_{\text{coin}},\allowbreak r_{\text{enemy}})^\top \in \mathbb{R}^5$ ở mỗi bước. Để khôi phục tính Markov cho vận tốc nhảy và hướng chuyển động của đạn/quái từ ảnh tĩnh, ta xếp chồng $C = 4$ khung ảnh xám liên tiếp thành trạng thái $\mathbf{s}_t \in \{0,\dots,255\}^{4\times 84\times 84}$ trên tập hành động rời rạc \texttt{simple} ($|\mathcal{A}| = 7$). Hình~\ref{fig:arch} biểu diễn chính xác thứ tự chuỗi wrapper trong \texttt{env.py}:
+Môi trường \texttt{mo-supermario-v0}~\cite{felten2023mogym} xuất khung ảnh RGB $240\times 256\times 3$ và phần thưởng véc-tơ $\mathbf{r}_t = (r_x,\allowbreak r_{\text{time}},\allowbreak r_{\text{death}},\allowbreak r_{\text{coin}},\allowbreak r_{\text{enemy}})^\top \in \mathbb{R}^5$ ở mỗi bước. Để khôi phục tính Markov cho vận tốc nhảy và hướng chuyển động của đạn/quái từ ảnh tĩnh, ta xếp chồng $C = 4$ khung ảnh xám liên tiếp thành trạng thái $\mathbf{s}_t \in \{0,\dots,255\}^{4\times 84\times 84}$ trên tập hành động rời rạc \texttt{simple} ($|\mathcal{A}| = 7$). Hình~\ref{fig:arch} biểu diễn chính xác thứ tự chuỗi wrapper trong \texttt{env.py}:
 \begin{itemize}
   \item \texttt{FrameSkip(skip=4)}: Lặp hành động tối đa $4$ khung NES và dừng ngay khi \texttt{terminated} hoặc \texttt{truncated}; cộng dồn véc-tơ thưởng kiểu \texttt{np.float32}; trả cực đại theo từng điểm ảnh (\texttt{np.maximum}) của \emph{hai khung cuối} để triệt tiêu hiện tượng nhấp nháy sprite chẵn/lẻ của phần cứng NES (hoặc trả khung duy nhất nếu lượt dừng ngay bước đầu).
   \item \textbf{Nhánh hỗ trợ chỉ bật khi huấn luyện (\texttt{eval\_mode=False}):} Đặt ngay sau \texttt{FrameSkip} và trước \texttt{ScalarizeReward}, gồm: (i) \texttt{NoProgressTruncation} gán \texttt{truncated=True} khi tọa độ $x$ không vượt kỷ lục \texttt{\_max\_x} sau $K$ bước liên tiếp (kèm khóa bảo vệ \texttt{not terminated}); (ii) \texttt{MarioRewardShaping} cộng \texttt{flag\_bonus} vào bản sao $r_x$ khi \texttt{flag\_get=True}; và (iii) \texttt{RandomNoopStart(30)} đa dạng hóa pha xuất phát.
@@ -380,20 +380,20 @@ Viện Trí tuệ nhân tạo, \emph{Bài giảng và tài liệu học phần H
 \noindent\textbf{Tiếng Anh}
 \begin{thebibliography}{9}
 \setcounter{enumiv}{1}
-\bibitem{alegre2023mogym}
-L. N. Alegre, F. Felten, E. Talbi, G. Danoy, A. Nowé, A. L. C. Bazzan, and B. C. da Silva, ``MO-Gymnasium: A Library of Multi-Objective Reinforcement Learning Environments'', \emph{Proceedings of the 35th Benelux Conference on Artificial Intelligence (BNAIC/BeneLearn)}, 2023, pp. 1--7.
+\bibitem{felten2023mogym}
+F. Felten, L. N. Alegre, A. Nowé, A. L. C. Bazzan, E.-G. Talbi, G. Danoy, and B. C. da Silva, ``A Toolkit for Reliable Benchmarking and Research in Multi-Objective Reinforcement Learning'', \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol. 36, 2023, pp. 23671--23700.
 
 \bibitem{huang2022ppo37}
-S. Huang, R. F. J. Dossa, A. Raffin, A. Kanervisto, and W. Wang, ``The 37 Implementation Details of Proximal Policy Optimization'', \emph{ICLR Blog Track}, 2022, pp. 1--18.
+S. Huang, R. F. J. Dossa, A. Raffin, A. Kanervisto, and W. Wang, ``The 37 Implementation Details of Proximal Policy Optimization'', \emph{ICLR Blog Track}, 2022. Địa chỉ: \url{https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/}.
 
 \bibitem{mnih2015human}
-V. Mnih, K. Kavukcuoglu, D. Silver, A. A. Rusu, J. Veness, M. G. Bellemare, et al., ``Human-level control through deep reinforcement learning'', \emph{Nature}, Vol. 518, 2015, pp. 529--533.
+V. Mnih, K. Kavukcuoglu, D. Silver, A. A. Rusu, J. Veness, M. G. Bellemare, et al., ``Human-level control through deep reinforcement learning'', \emph{Nature}, Vol. 518, No. 7540, 2015, pp. 529--533.
 
 \bibitem{schulman2016gae}
-J. Schulman, P. Moritz, S. Levine, M. Jordan, and P. Abbeel, ``High-Dimensional Continuous Control Using Generalized Advantage Estimation'', \emph{Proceedings of the International Conference on Learning Representations (ICLR)}, 2016, pp. 1--14.
+J. Schulman, P. Moritz, S. Levine, M. I. Jordan, and P. Abbeel, ``High-Dimensional Continuous Control Using Generalized Advantage Estimation'', \emph{Proceedings of the International Conference on Learning Representations (ICLR)}, 2016 (arXiv:1506.02438).
 
 \bibitem{schulman2017ppo}
-J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal Policy Optimization Algorithms'', \emph{arXiv preprint arXiv:1707.06347}, 2017, pp. 1--12.
+J. Schulman, F. Wolski, P. Dhariwal, A. Radford, and O. Klimov, ``Proximal Policy Optimization Algorithms'', \emph{arXiv preprint arXiv:1707.06347}, 2017.
 \end{thebibliography}
 \endgroup
 
