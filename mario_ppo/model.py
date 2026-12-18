@@ -11,6 +11,15 @@ import torch
 from torch import nn
 
 
+_ACTIVATIONS = {
+    "relu": (nn.ReLU, np.sqrt(2)),
+    "tanh": (nn.Tanh, 5.0 / 3.0),
+    "silu": (nn.SiLU, np.sqrt(2)),
+    "gelu": (nn.GELU, np.sqrt(2)),
+    "elu": (nn.ELU, np.sqrt(2)),
+}
+
+
 def _init(layer, gain=np.sqrt(2)):
     """Khởi tạo trực giao, bias bằng 0 (thường dùng cho PPO)."""
     nn.init.orthogonal_(layer.weight, gain)
@@ -18,35 +27,56 @@ def _init(layer, gain=np.sqrt(2)):
     return layer
 
 
+def _build_trunk(in_channels, hidden_dim, act_cls, gain):
+    """Tạo một thân Nature-CNN 3 lớp Conv2d + 1 lớp Linear."""
+    return nn.Sequential(
+        _init(nn.Conv2d(in_channels, 32, kernel_size=8, stride=4), gain),
+        act_cls(),
+        _init(nn.Conv2d(32, 64, kernel_size=4, stride=2), gain),
+        act_cls(),
+        _init(nn.Conv2d(64, 64, kernel_size=3, stride=1), gain),
+        act_cls(),
+        nn.Flatten(),
+        _init(nn.Linear(64 * 7 * 7, hidden_dim), gain),
+        act_cls(),
+    )
+
+
 class ActorCritic(nn.Module):
-    """Thân CNN dùng chung, hai đầu ra: logits của chính sách và giá trị trạng thái.
+    """Thân CNN dùng chung (hoặc tách riêng), hai đầu ra: logits của chính sách và giá trị trạng thái.
 
     Mục đích: một mạng vừa là actor (chọn hành động) vừa là critic (ước lượng giá trị cho GAE).
-    TODO:
-      - __init__: thân CNN nhận (in_channels, 84, 84), đầu chính sách n_actions logits, đầu giá trị 1 số.
-        Khởi tạo đầu chính sách với trọng số rất nhỏ (ví dụ gain 0,01) để chính sách ban đầu gần đều.
-      - forward: chuẩn hóa điểm ảnh uint8 về [0, 1], chạy thân, trả (logits, value) với value shape (B,).
+    Tham số tùy chọn qua cfg.model:
+      - hidden_dim: số chiều tầng Linear cuối thân (mặc định 512).
+      - separate_trunk: True để tách riêng thân CNN cho actor và critic (mặc định False).
+      - activation: hàm kích hoạt của thân ("relu", "tanh", "silu", "gelu", "elu").
     """
 
-    def __init__(self, n_actions, in_channels=4, hidden_dim=512):
+    def __init__(self, n_actions, in_channels=4, hidden_dim=512, separate_trunk=False, activation="relu"):
         super().__init__()
-        self.trunk = nn.Sequential(
-            _init(nn.Conv2d(in_channels, 32, kernel_size=8, stride=4)),
-            nn.ReLU(),
-            _init(nn.Conv2d(32, 64, kernel_size=4, stride=2)),
-            nn.ReLU(),
-            _init(nn.Conv2d(64, 64, kernel_size=3, stride=1)),
-            nn.ReLU(),
-            nn.Flatten(),
-            _init(nn.Linear(64 * 7 * 7, hidden_dim)),
-            nn.ReLU(),
-        )
+        act_key = str(activation).lower()
+        if act_key not in _ACTIVATIONS:
+            raise ValueError(f"Unsupported activation {activation!r}; choose from {sorted(_ACTIVATIONS)}")
+        act_cls, gain = _ACTIVATIONS[act_key]
+
+        self.separate_trunk = bool(separate_trunk)
+        if self.separate_trunk:
+            self.actor_trunk = _build_trunk(in_channels, hidden_dim, act_cls, gain)
+            self.critic_trunk = _build_trunk(in_channels, hidden_dim, act_cls, gain)
+        else:
+            self.trunk = _build_trunk(in_channels, hidden_dim, act_cls, gain)
+
         self.policy = _init(nn.Linear(hidden_dim, n_actions), gain=0.01)
         self.value = _init(nn.Linear(hidden_dim, 1), gain=1.0)
 
     def forward(self, obs):
-        h = self.trunk(obs.to(dtype=torch.float32) / 255.0)
-        return self.policy(h), self.value(h).squeeze(-1)
+        x = obs.to(dtype=torch.float32) / 255.0
+        if self.separate_trunk:
+            h_pi = self.actor_trunk(x)
+            h_v = self.critic_trunk(x)
+        else:
+            h_pi = h_v = self.trunk(x)
+        return self.policy(h_pi), self.value(h_v).squeeze(-1)
 
     @torch.no_grad()
     def act(self, obs):
