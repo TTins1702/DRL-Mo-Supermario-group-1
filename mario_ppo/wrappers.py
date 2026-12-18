@@ -256,3 +256,83 @@ class MarioRewardShaping(gym.Wrapper):
         if shaped_reward[0] <= 0 and not terminated:
             shaped_reward[0] += self.stuck_penalty
         return obs, shaped_reward, terminated, truncated, info
+
+
+class ProgressAndGraceShaping(gym.Wrapper):
+    """Định hình phần thưởng theo mốc x xa nhất (chống farm lùi-tiến) và phạt đứng yên sau thời gian ân hạn."""
+
+    def __init__(self, env, flag_bonus=0.0, progress_bonus=0.0, stall_grace_steps=30,
+                 stall_penalty=0.0, max_dx_step=64):
+        super().__init__(env)
+        self.flag_bonus = float(flag_bonus)
+        self.progress_bonus = float(progress_bonus)
+        self.stall_grace_steps = int(stall_grace_steps)
+        self.stall_penalty = abs(float(stall_penalty))
+        self.max_dx_step = int(max_dx_step)
+        self._best_x = None
+        self._no_progress = 0
+
+    def reset(self, **kwargs):
+        obs, info = self.env.reset(**kwargs)
+        x = info.get("x_pos")
+        self._best_x = int(x) if x is not None else None
+        self._no_progress = 0
+        return obs, info
+
+    def step(self, action):
+        obs, reward, terminated, truncated, info = self.env.step(action)
+        bonus = 0.0
+        x = info.get("x_pos")
+        if x is not None:
+            x = int(x)
+            if self._best_x is None:
+                self._best_x = x
+                self._no_progress = 0
+            elif x > self._best_x:
+                dx = x - self._best_x
+                if self.progress_bonus != 0.0 and dx <= self.max_dx_step:
+                    bonus += self.progress_bonus * dx
+                self._best_x = x
+                self._no_progress = 0
+            else:
+                self._no_progress += 1
+                if self.stall_penalty != 0.0 and not terminated and self._no_progress > self.stall_grace_steps:
+                    bonus -= self.stall_penalty
+        if info.get("flag_get", False) and self.flag_bonus != 0.0:
+            bonus += self.flag_bonus
+        if bonus != 0.0:
+            shaped_reward = np.array(reward, dtype=np.float32, copy=True)
+            shaped_reward[0] += np.float32(bonus)
+            reward = shaped_reward
+        return obs, reward, terminated, truncated, info
+
+
+class ClipReward(gym.RewardWrapper):
+    """Kẹp phần thưởng vô hướng trong đoạn [low, high] khi huấn luyện."""
+
+    def __init__(self, env, low=-2.0, high=2.0):
+        super().__init__(env)
+        self.low = float(low)
+        self.high = float(high)
+
+    def reward(self, reward):
+        return float(np.clip(reward, self.low, self.high))
+
+
+class CropHUD(gym.ObservationWrapper):
+    """Cắt bỏ dải HUD phía trên (và tùy chọn phía dưới) của khung hình RGB trước khi GrayResize."""
+
+    def __init__(self, env, top=32, bottom=0):
+        super().__init__(env)
+        self.top = int(top)
+        self.bottom = int(bottom)
+        h, w = env.observation_space.shape[:2]
+        rest = env.observation_space.shape[2:]
+        new_h = h - self.top - self.bottom
+        if new_h <= 0:
+            raise ValueError(f"Invalid crop top={self.top}, bottom={self.bottom} for height {h}")
+        self.observation_space = gym.spaces.Box(0, 255, (new_h, w, *rest), dtype=np.uint8)
+
+    def observation(self, obs):
+        end = obs.shape[0] - self.bottom if self.bottom > 0 else obs.shape[0]
+        return obs[self.top:end]
