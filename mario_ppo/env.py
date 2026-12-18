@@ -38,13 +38,17 @@ def make_env(level="1-1", seed=None, actions="simple", frame_skip=4, frame_stack
     if record_frames:
         env = RecordFrames(env)
     env = ButtonActions(env, ACTION_SETS[actions])
-    env = FrameSkip(env, skip=frame_skip)
+    env = FrameSkip(env, skip=frame_skip, max_pool=bool(tricks.get("frame_skip_max_pool", True)))
     if not eval_mode:
         # ---- mẹo huấn luyện của nhóm (tùy chọn), ví dụ: ----
         # if tricks.get("max_no_progress_steps"):
         #     env = NoProgressTruncation(env, tricks["max_no_progress_steps"])
         if tricks.get("max_no_progress_steps"):
-            env = NoProgressTruncation(env, int(tricks["max_no_progress_steps"]))
+            env = NoProgressTruncation(
+                env,
+                int(tricks["max_no_progress_steps"]),
+                as_terminated=bool(tricks.get("no_progress_as_terminated", False)),
+            )
         if tricks.get("flag_bonus") or tricks.get("stuck_penalty"):
             env = MarioRewardShaping(
                 env,
@@ -54,7 +58,7 @@ def make_env(level="1-1", seed=None, actions="simple", frame_skip=4, frame_stack
         if noop_max:
             env = RandomNoopStart(env, noop_max)
     env = ScalarizeReward(env, weights)
-    env = GrayResize(env, size=size)
+    env = GrayResize(env, size=size, mode=str(tricks.get("gray_mode", "luminance")))
     env = gym.wrappers.FrameStackObservation(env, frame_stack)
     env = gym.wrappers.RecordEpisodeStatistics(env)  # lợi tức thô (chưa chuẩn hóa) trong info["episode"]
     if normalize_reward and not eval_mode:

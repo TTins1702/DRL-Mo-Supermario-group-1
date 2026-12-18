@@ -132,9 +132,10 @@ class FrameSkip(gym.Wrapper):
       - trả terminated, truncated, info của khung cuối cùng.
     """
 
-    def __init__(self, env, skip=4):
+    def __init__(self, env, skip=4, max_pool=True):
         super().__init__(env)
         self.skip = skip
+        self.max_pool = bool(max_pool)
 
     def step(self, action):
         total_reward = None
@@ -148,7 +149,10 @@ class FrameSkip(gym.Wrapper):
             prev_obs, last_obs = last_obs, obs.copy()
             if terminated or truncated:
                 break
-        pooled_obs = last_obs if prev_obs is None else np.maximum(prev_obs, last_obs)
+        if not self.max_pool or prev_obs is None:
+            pooled_obs = last_obs
+        else:
+            pooled_obs = np.maximum(prev_obs, last_obs)
         return pooled_obs, total_reward, terminated, truncated, info
 
 
@@ -160,13 +164,19 @@ class GrayResize(gym.ObservationWrapper):
     Cập nhật self.observation_space cho đúng shape mới.
     """
 
-    def __init__(self, env, size=84):
+    def __init__(self, env, size=84, mode="luminance"):
         super().__init__(env)
+        if mode not in ("luminance", "mean"):
+            raise ValueError(f"Unsupported gray mode: {mode!r}")
         self.size = size
+        self.mode = mode
         self.observation_space = gym.spaces.Box(0, 255, (size, size), dtype=np.uint8)
 
     def observation(self, obs):
-        gray = cv2.cvtColor(obs, cv2.COLOR_RGB2GRAY)
+        if self.mode == "mean":
+            gray = np.rint(obs.astype(np.float32).mean(axis=-1)).astype(np.uint8)
+        else:
+            gray = cv2.cvtColor(obs, cv2.COLOR_RGB2GRAY)
         return cv2.resize(gray, (self.size, self.size), interpolation=cv2.INTER_AREA)
 
 
@@ -202,9 +212,10 @@ class ScalarizeReward(gym.Wrapper):
 class NoProgressTruncation(gym.Wrapper):
     """Cắt lượt huấn luyện khi Mario không vượt vị trí x xa nhất trong nhiều bước tác tử."""
 
-    def __init__(self, env, max_steps=180):
+    def __init__(self, env, max_steps=180, as_terminated=False):
         super().__init__(env)
         self.max_steps = max_steps
+        self.as_terminated = bool(as_terminated)
         self._max_x = -1
         self._stalled = 0
 
@@ -222,7 +233,10 @@ class NoProgressTruncation(gym.Wrapper):
         else:
             self._stalled += 1
         if not terminated and self._stalled >= self.max_steps:
-            truncated = True
+            if self.as_terminated:
+                terminated = True
+            else:
+                truncated = True
         return obs, reward, terminated, truncated, info
 
 
