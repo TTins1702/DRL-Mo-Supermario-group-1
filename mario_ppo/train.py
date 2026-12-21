@@ -127,6 +127,8 @@ def train(cfg):
 
     wandb_mod, wb_run = _init_wandb(cfg_dict, run, resume_wandb_id=resume_wandb_id)
     progress, evals = _CSV(run / "progress.csv"), _CSV(run / "evals.csv")
+    milestones = [int(m) for m in (cfg_dict.get("train_milestones") or [])]
+    milestones_csv = _CSV(run / "train_milestones.csv") if milestones else None
     envs = _make_vec_env(env_cfg, cfg.level, a.num_envs, cfg.seed)
     T, N = a.num_steps, a.num_envs
     obs_shape = envs.single_observation_space.shape
@@ -134,9 +136,15 @@ def train(cfg):
     b_act = torch.zeros((T, N), dtype=torch.long)
     b_logp, b_val, b_rew, b_term, b_trunc, b_final = (torch.zeros((T, N)) for _ in range(6))
     recent = deque(maxlen=100)  # (lợi tức thô, độ dài, x_pos, chạm cờ) của 100 lượt gần nhất
+    ep_max_x = np.zeros(N, dtype=np.int64)
+    win_start_step = global_step
+    win_episodes = 0
+    win_flags = 0
+    win_counts = {m: 0 for m in milestones}
     next_ckpt = (global_step // cfg.checkpoint_every + 1) * cfg.checkpoint_every
 
     def checkpoint():
+        nonlocal win_start_step, win_episodes, win_flags, win_counts
         tag = f"step_{global_step:09d}"
         path = run / "checkpoints" / f"{tag}.pt"
         ckpt_payload = {
@@ -150,6 +158,18 @@ def train(cfg):
         elif resume_wandb_id is not None:
             ckpt_payload["wandb_id"] = resume_wandb_id
         torch.save(ckpt_payload, path)
+        if milestones_csv is not None:
+            milestones_csv.write({
+                "step_start": win_start_step,
+                "step_end": global_step,
+                "episodes": win_episodes,
+                "flags": win_flags,
+                **{f"reach_{m}": win_counts[m] for m in milestones},
+            })
+            win_start_step = global_step
+            win_episodes = 0
+            win_flags = 0
+            win_counts = {m: 0 for m in milestones}
         if cfg.eval_episodes:
             video_path = (run / "videos" / f"{tag}.mp4") if cfg.video else None
             res = run_episodes(model, cfg.level, cfg_dict["env"], episodes=cfg.eval_episodes,
@@ -194,11 +214,23 @@ def train(cfg):
                 b_term[t] = torch.as_tensor(term, dtype=torch.float32)
                 b_trunc[t] = torch.as_tensor(np.logical_and(trunc, ~term), dtype=torch.float32)
                 done = np.logical_or(term, trunc)
+                if milestones and "x_pos" in info:
+                    for i in np.flatnonzero(~done):
+                        ep_max_x[i] = max(int(ep_max_x[i]), int(info["x_pos"][i]))
                 if done.any():
                     fin = info["final_info"]
                     for i in np.flatnonzero(done):
                         recent.append((float(fin["episode"]["r"][i]), int(fin["episode"]["l"][i]),
                                        int(fin["x_pos"][i]), bool(fin["flag_get"][i])))
+                        if milestones:
+                            mx = max(int(ep_max_x[i]), int(fin["x_pos"][i]))
+                            win_episodes += 1
+                            if bool(fin["flag_get"][i]):
+                                win_flags += 1
+                            for m in milestones:
+                                if mx >= m:
+                                    win_counts[m] += 1
+                            ep_max_x[i] = 0
                     cut = np.flatnonzero(np.logical_and(trunc, ~term))
                     if len(cut):  # giá trị của quan sát cuối của lượt bị cắt (không phải quan sát đầu lượt mới)
                         final_obs = torch.as_tensor(np.stack([info["final_obs"][i] for i in cut]))
@@ -244,6 +276,8 @@ def train(cfg):
         envs.close()
         progress.close()
         evals.close()
+        if milestones_csv is not None:
+            milestones_csv.close()
         if wb_run is not None:
             wb_run.finish()
     return run

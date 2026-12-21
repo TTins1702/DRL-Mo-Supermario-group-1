@@ -10,6 +10,7 @@ checkpoint_every: 500_000
 eval_episodes: 5
 eval_max_steps: 3000
 video: true
+train_milestones: [3800, 4700, 5650]
 
 env:
   actions: simple
